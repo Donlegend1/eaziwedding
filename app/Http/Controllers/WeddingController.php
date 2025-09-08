@@ -64,7 +64,7 @@ class WeddingController extends Controller
      */
     public function show(Wedding $wedding)
     {
-        //
+        return view('couplespages.wedding.show', compact('wedding'));
     }
 
     /**
@@ -72,7 +72,12 @@ class WeddingController extends Controller
      */
     public function edit(Wedding $wedding)
     {
-        //
+        $events = [];
+        
+        // $wedding->events()->get();
+        $gallery = [];
+        //  $wedding->gallery()->get();
+        return view('couplespages.wedding.edit', compact('wedding', 'events', 'gallery'));
     }
 
     /**

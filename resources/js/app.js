@@ -21,3 +21,8 @@ import './components/visitors/TestimonialsSection';
 import './components/visitors/FAQSection';
 import './components/visitors/FinalCTABanner';
 import './components/visitors/ContactForm';
+
+
+import './components/couples/WeddingColor'
+
+import './components/Wedding/Wedding'

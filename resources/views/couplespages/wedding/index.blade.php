@@ -39,9 +39,12 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right space-x-2">
-                                <a href="/weddings/{{ $wedding->id }}/edit" class="text-yellow-500 hover:underline">Edit</a>
-                                <a href="/weddings/{{ $wedding->id }}/preview" class="text-blue-500 hover:underline">Preview</a>
-                                <a href="/weddings/{{ $wedding->id }}/rsvp" class="text-purple-500 hover:underline">RSVPs</a>
+                                <a href="/{{ $wedding->slug }}/weddings/edit" class="text-black hover:text-gray-500">
+                                    <span class="fa fa-edit"></span>
+                                </a>
+                                <a href="/wedding/{{ $wedding->slug }}" class="text-black hover:text-gray-500">
+                                    <span class="fa fa-eye"></span>
+                                </a>
                             </td>
                         </tr>
                     @endforeach

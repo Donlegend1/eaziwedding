@@ -12,6 +12,7 @@ use App\Http\Controllers\RSVPManagerController;
 use App\Http\Controllers\CustomizationController;
 use App\Http\Controllers\WeddingController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\PublicWeddingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,18 +36,22 @@ Route::middleware(['verified'])->group(function () {
         Route::post('/weddings/create', [WeddingController::class, 'store'])->name('weddings.store');
     });
 
-    Route::prefix('couple')->group(function () {
+    Route::prefix('{wedding:slug}')->group(function () {
+        Route::get('/wedding/preview', [WeddingController::class, 'show']);
+        Route::get('/weddings/edit', [WeddingController::class, 'edit']);
         Route::get('/wedding-card', [WeddingCardController::class, 'index']);
-        Route::post('/couple/wedding-card', [WeddingCardController::class, 'store'])->name('wedding-card.save');
-        Route::get('/couple/wedding-card/download', [WeddingCardController::class, 'download'])->name('wedding-card.download');
-        Route::get('/couple/wedding-card/share', [WeddingCardController::class, 'share'])->name('wedding-card.share');
+        Route::post('/wedding-card', [WeddingCardController::class, 'store'])->name('wedding-card.save');
+        Route::get('/wedding-card/download', [WeddingCardController::class, 'download'])->name('wedding-card.download');
+        Route::get('/wedding-card/share', [WeddingCardController::class, 'share'])->name('wedding-card.share');
 
         Route::get('/event-schedule', [EventScheduleController::class, 'index']);
         Route::get('/gallery', [GalleryController::class, 'index']);
         Route::get('/venue-directions', [VenueController::class, 'index']);
         Route::get('/rsvp-manager', [RSVPManagerController::class, 'index']);
         Route::get('/customize-page', [CustomizationController::class, 'index']);
-        Route::get('/my-wedding-link', [WeddingController::class, 'show']);
         Route::get('/billing', [SubscriptionController::class, 'index']);
     });
+
 });
+
+Route::get('/wedding/{slug}', [PublicWeddingController::class, 'showWedding']);

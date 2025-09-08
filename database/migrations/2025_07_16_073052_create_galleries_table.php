@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('galleries', function (Blueprint $table) {
             $table->id();
+            $table->integer('wedding_id');
+            $table->string('name');
+            $table->string('image_path');
+            $table->string('caption')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
