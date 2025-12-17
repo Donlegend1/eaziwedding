@@ -47,4 +47,8 @@ return [
     'test_mode' => env('PAYPAL_TEST_MODE', true),
 ],
 
+'paystack' => [
+    'secret' => env('PAYSTACK_SECRET_KEY'),
+],
+
 ];

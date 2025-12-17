@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     useFlashMessage,
     FlashMessageProvider,
@@ -19,52 +19,51 @@ const Wedding = () => {
     const [weddingColors, setWeddingColors] = useState({});
     const [weddingGallery, setWeddingGallery] = useState({});
     const [weddingDate, setWeddingDate] = useState("2025-09-18T15:00:00");
-    const events = [
-        {
-            time: "10:00 AM",
-            title: "Guests Arrival",
-            desc: "Welcoming loved ones to the venue 💕",
-        },
-        {
-            time: "10:30 AM",
-            title: "Bridal Procession",
-            desc: "The bride gracefully walks down the aisle 💒",
-        },
-        {
-            time: "11:00 AM",
-            title: "Exchange of Vows",
-            desc: "Heartfelt promises and ring exchange 💍",
-        },
-        {
-            time: "12:00 PM",
-            title: "Reception",
-            desc: "Music, dancing, and delicious food 🍽️",
-        },
-        {
-            time: "3:00 PM",
-            title: "Cake Cutting & Toasts",
-            desc: "Sweet moments and loving words 🎂🥂",
-        },
-        {
-            time: "4:00 PM",
-            title: "First Dance",
-            desc: "Our first dance as forever partners 💃🕺",
-        },
-        {
-            time: "5:00 PM",
-            title: "Party Time!",
-            desc: "Let the celebration begin! 🎉",
-        },
-    ];
+    const [weddingEvents, setWeddingEvents] =useState([])
+
+      const lastSegment = window.location.pathname
+        .split("/")
+        .filter((segment) => segment !== "")
+        .pop();
+
+    const getWeddingData = async (slug) => {
+        try {
+            const response = await fetch(`/api/wedding/${slug}`);
+            if (!response.ok) {
+                throw new Error("Network response was not ok");
+            }
+            const data = await response.json();
+            console.log("Fetched wedding data:", data);
+            setWeddingDetails(data);
+            setWeddingColors(data.weddingColor || {});
+            setWeddingGallery(data.gallery || {});
+            setWeddingDate(data.wedding_date || "2025-09-18T15:00:00");
+        } catch (error) {
+            console.error("Error fetching wedding data:", error);
+        }
+    };
+
+   useEffect(() => {
+        if (lastSegment) {
+            getWeddingData(lastSegment);
+        }
+   }, [lastSegment]);
+    
+   const images = [
+    { src: "/images/wedding1.jpg", alt: "Photo 1" },
+    { src: "/images/wedding2.jpg", alt: "Photo 2" },
+    { src: "/images/wedding3.jpg", alt: "Photo 3" },
+    // ...
+  ];
 
     return (
         <div>
-            <WeddingBanner />
+            <WeddingBanner wedding={weddingDetails}/>
             <WeddingCountdown weddingDate={weddingDate} />
-            <WeddingCard />
             <CoupleSection />
-            <Gallery />
-            <EventsTimeline events={events} />
+            <Gallery images={images} />
+            <WeddingCard  wedding={weddingDetails}/>
+            <EventsTimeline events={weddingEvents} />
             <VenueLocation />
             <WeddingFooter />
         </div>

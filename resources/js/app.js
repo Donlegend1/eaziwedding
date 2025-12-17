@@ -5,6 +5,7 @@
  */
 
 import './bootstrap';
+import "leaflet/dist/leaflet.css";
 
 /**
  * Next, we will create a fresh React component instance and attach it to
@@ -26,3 +27,6 @@ import './components/visitors/ContactForm';
 import './components/couples/WeddingColor'
 
 import './components/Wedding/Wedding'
+import './components/reuse/BannerEditor'
+import './components/reuse/WeddingInvitation'
+import './components/reuse/WeddingTimeline'

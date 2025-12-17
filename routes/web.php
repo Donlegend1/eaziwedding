@@ -13,6 +13,9 @@ use App\Http\Controllers\CustomizationController;
 use App\Http\Controllers\WeddingController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\PublicWeddingController;
+use App\Http\Controllers\WeddingPublishController;
+use App\Http\Controllers\PaystackPaymentController;
+use App\Http\Controllers\PaystackWebhookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,7 +41,7 @@ Route::middleware(['verified'])->group(function () {
 
     Route::prefix('{wedding:slug}')->group(function () {
         Route::get('/wedding/preview', [WeddingController::class, 'show']);
-        Route::get('/weddings/edit', [WeddingController::class, 'edit']);
+        Route::get('/weddings/edit', [WeddingController::class, 'edit'])->name('weddings.edit');
         Route::get('/wedding-card', [WeddingCardController::class, 'index']);
         Route::post('/wedding-card', [WeddingCardController::class, 'store'])->name('wedding-card.save');
         Route::get('/wedding-card/download', [WeddingCardController::class, 'download'])->name('wedding-card.download');
@@ -54,4 +57,17 @@ Route::middleware(['verified'])->group(function () {
 
 });
 
-Route::get('/wedding/{slug}', [PublicWeddingController::class, 'showWedding']);
+Route::get('/{wedding:slug}', [PublicWeddingController::class, 'showWedding']);
+
+Route::post('/weddings/{wedding}/publish', [WeddingPublishController::class, 'publish'])
+    ->name('weddings.publish');
+
+Route::post('/payments/paystack/initialize', [PaystackPaymentController::class, 'initialize'])
+    ->name('paystack.initialize');
+
+Route::get('/payments/paystack/webhook', [PaystackWebhookController::class, 'handle'])
+    ->name('paystack.webhook');
+
+    Route::get('/weddings/not-publish', [WeddingPublishController::class, 'notPublish'])
+    ->name('weddings.unpublished');
+    

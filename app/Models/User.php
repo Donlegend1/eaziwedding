@@ -61,15 +61,4 @@ class User extends Authenticatable implements MustVerifyEmail
         'last_payment_amount' => 'decimal:2',
         'metadata' => 'array',
     ];
-
-
-    function plan() {
-    return $this->hasOne(Subscription::class, 'id', 'plan');
-        
-    }
-
-    public function completedVideos()
-    {
-        return $this->belongsToMany(Course::class, 'user_video_completions')->withTimestamps();
-    }
 }

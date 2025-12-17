@@ -10,6 +10,25 @@ import elegantBg from "../../Assets/hearts2.webp";
 const EventsTimeline = ({ events, coverPhoto }) => {
     const timelineRef = useRef();
     const [theme, setTheme] = useState("classic");
+    const [showEventModal, setShowEventModal] = useState(false);
+    const [eventForm, setEventForm] = useState({
+        title: "",
+        time: "",
+        desc: "",
+    });
+    const [localEvents, setLocalEvents] = useState(events || []);
+
+    const handleEventInputChange = (e) => {
+        const { name, value } = e.target;
+        setEventForm((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleAddEvent = (e) => {
+        e.preventDefault();
+        setLocalEvents((prev) => [...prev, eventForm]);
+        setEventForm({ title: "", time: "", desc: "" });
+        setShowEventModal(false);
+    };
 
     // Export as Image
     const saveAsImage = async () => {
@@ -78,6 +97,76 @@ const EventsTimeline = ({ events, coverPhoto }) => {
 
     return (
         <section className="relative py-16 px-6">
+            {/* Add Event Button */}
+            {/* <div className="flex justify-end mb-4">
+                <button
+                    className="bg-blue-500 text-white px-3 py-1 rounded shadow hover:bg-blue-600"
+                    onClick={() => setShowEventModal(true)}
+                >
+                    Add Event
+                </button>
+            </div> */}
+
+            {/* Event Modal */}
+            {showEventModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md relative">
+                        <button
+                            className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
+                            onClick={() => setShowEventModal(false)}
+                        >
+                            &times;
+                        </button>
+                        <h3 className="text-lg font-bold mb-4">Add Event</h3>
+                        <form onSubmit={handleAddEvent} className="space-y-3">
+                            <div>
+                                <label className="block text-sm font-medium mb-1">
+                                    Title
+                                </label>
+                                <input
+                                    type="text"
+                                    name="title"
+                                    value={eventForm.title}
+                                    onChange={handleEventInputChange}
+                                    className="w-full border rounded px-3 py-2"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">
+                                    Time
+                                </label>
+                                <input
+                                    type="text"
+                                    name="time"
+                                    value={eventForm.time}
+                                    onChange={handleEventInputChange}
+                                    className="w-full border rounded px-3 py-2"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium mb-1">
+                                    Description
+                                </label>
+                                <textarea
+                                    name="desc"
+                                    value={eventForm.desc}
+                                    onChange={handleEventInputChange}
+                                    className="w-full border rounded px-3 py-2"
+                                    required
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="bg-green-500 text-white px-4 py-2 rounded shadow hover:bg-green-600 w-full"
+                            >
+                                Add Event
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
             {/* Theme Selector */}
             <div className="no-export flex justify-end mb-6">
                 <select
@@ -116,7 +205,7 @@ const EventsTimeline = ({ events, coverPhoto }) => {
 
                 {/* Events Timeline */}
                 <div className="space-y-6 border-l-2 border-pink-300 pl-4">
-                    {events.map((event, index) => (
+                    {localEvents.map((event, index) => (
                         <div key={index} className="relative">
                             <div className="absolute -left-3 top-2 w-2.5 h-2.5 bg-pink-500 rounded-full shadow"></div>
                             <div>

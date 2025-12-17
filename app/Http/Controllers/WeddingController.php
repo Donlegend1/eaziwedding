@@ -40,7 +40,7 @@ class WeddingController extends Controller
             $coverPhoto = $request->file('cover_photo');
             $filename = Str::uuid() . '.' . $coverPhoto->getClientOriginalExtension();
             $coverPhoto->move(public_path('uploads/weddings'), $filename);
-            $data['cover_photo'] = 'uploads/weddings/' . $filename;
+            $data['cover_photo'] = '/uploads/weddings/' . $filename;
         }
 
         // Ensure the current authenticated user is the owner
@@ -64,6 +64,7 @@ class WeddingController extends Controller
      */
     public function show(Wedding $wedding)
     {
+       
         return view('couplespages.wedding.show', compact('wedding'));
     }
 
@@ -83,9 +84,26 @@ class WeddingController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateWeddingRequest $request, Wedding $wedding)
+    public function update(UpdateWeddingRequest $request, $slug)
     {
-        //
+        $data = $request->all();
+        $wedding = Wedding::where('slug', $slug)->firstOrFail();
+
+        if ($request->hasFile('cover_photo')) {
+            $coverPhoto = $request->file('cover_photo');
+            $filename = Str::uuid() . '.' . $coverPhoto->getClientOriginalExtension();
+            $coverPhoto->move(public_path('uploads/weddings'), $filename);
+
+            $data['cover_photo'] = '/uploads/weddings/' . $filename;
+        }
+
+        // Update only the fields provided
+        $wedding->update($data);
+
+        return response()->json([
+            'message' => 'Wedding updated successfully.',
+            'wedding' => $wedding
+        ]);
     }
 
     /**

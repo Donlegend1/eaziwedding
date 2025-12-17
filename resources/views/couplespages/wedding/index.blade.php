@@ -29,10 +29,10 @@
                             <td class="px-6 py-4 font-medium">
                                {{ "{$wedding->groom_name} & {$wedding->bride_name}" }}
                            </td>
-                            <td class="px-6 py-4">{{ \Carbon\Carbon::parse($wedding->date)->format('M d, Y') }}</td>
+                            <td class="px-6 py-4">{{ \Carbon\Carbon::parse($wedding->wedding_date)->format('M d, Y') }}</td>
                             <td class="px-6 py-4">{{ $wedding->rsvp_count ?? 0 }}</td>
                             <td class="px-6 py-4">
-                                @if(\Carbon\Carbon::parse($wedding->date)->isPast())
+                                @if(\Carbon\Carbon::parse($wedding->wedding_date)->isPast())
                                     <span class="text-red-500">Completed</span>
                                 @else
                                     <span class="text-green-500">Upcoming</span>
@@ -42,7 +42,7 @@
                                 <a href="/{{ $wedding->slug }}/weddings/edit" class="text-black hover:text-gray-500">
                                     <span class="fa fa-edit"></span>
                                 </a>
-                                <a href="/wedding/{{ $wedding->slug }}" class="text-black hover:text-gray-500">
+                                <a href="/{{ $wedding->slug }}" target="blank" class="text-black hover:text-gray-500">
                                     <span class="fa fa-eye"></span>
                                 </a>
                             </td>

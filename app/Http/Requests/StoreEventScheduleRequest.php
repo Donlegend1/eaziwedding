@@ -11,7 +11,7 @@ class StoreEventScheduleRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,10 @@ class StoreEventScheduleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'title' => 'sometimes|string|max:255',
+            'time' => 'sometimes|string|max:255',
+            'desc' => 'sometimes|string|max:255',
+
         ];
     }
 }

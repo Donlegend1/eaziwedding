@@ -69,7 +69,6 @@ const WeddingColor = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log(selected);
         try {
             setLoading(true);
             const response = await axios.post(
