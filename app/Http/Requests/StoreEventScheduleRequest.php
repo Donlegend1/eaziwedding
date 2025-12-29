@@ -22,10 +22,9 @@ class StoreEventScheduleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'sometimes|string|max:255',
-            'time' => 'sometimes|string|max:255',
-            'desc' => 'sometimes|string|max:255',
-
+            'title' => 'required|string|max:255',
+            'time' => 'required|string|max:255',
+            'description' => 'sometimes|string|max:255',
         ];
     }
 }

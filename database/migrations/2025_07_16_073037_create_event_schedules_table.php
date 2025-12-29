@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('event_schedules', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('wedding_id');
+            $table->text('title');
+            $table->text('description');
+            $table->time('time');
+            $table->unsignedBigInteger('created_by');
             $table->timestamps();
+
+            $table->foreign('wedding_id')->references('id')->on('weddings')->onDelete('cascade');
+            $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
         });
     }
 

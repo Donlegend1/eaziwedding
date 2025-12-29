@@ -7,6 +7,7 @@ use App\Http\Controllers\PublicWeddingController;
 use App\Http\Controllers\WeddingController;
 use App\Http\Controllers\WeddingGalleryController;
 use App\Http\Controllers\CoupleDetailsController;
+use App\Http\Controllers\EventScheduleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,6 +39,26 @@ Route::get('/wedding/{slug}', [PublicWeddingController::class, 'getWeddingDetail
 Route::post('/upload-banner/{wedding}', [WeddingController::class, 'update']);
 Route::post('/weddings/{wedding}', [WeddingController::class, 'update']);
 Route::post('/weddings/couples/{wedding}', [CoupleDetailsController::class, 'update']);
+Route::post('/weddings/{wedding:slug}/love-stories', [CoupleDetailsController::class, 'addLoveStory']);
+Route::post('/weddings/{wedding:slug}/love-story', [CoupleDetailsController::class, 'removeLoveStory']);
+
+Route::get(
+    '/wedding/events/{wedding:slug}',
+    [EventScheduleController::class, 'getAll']
+);
+
+Route::post(
+    '/wedding/event/{wedding:slug}',
+    [EventScheduleController::class, 'store']
+);
+
+Route::delete(
+    '/event/{eventSchedule}',
+    [EventScheduleController::class, 'destroy']
+);
+
+
+
 
 
 

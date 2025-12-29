@@ -13,6 +13,8 @@ import EventsTimeline from "../couples/EventsTimeline";
 import VenueLocation from "../couples/VenueLocation";
 import CoupleSection from "../couples/CoupleSection";
 import WeddingFooter from "../couples/WeddingFooter";
+import WeddingTimeline from "../reuse/WeddingTimeline";
+import FloatingWhatsAppButton from "../Button/FloatingWhatsAppButton";
 
 const Wedding = () => {
     const [weddingDetails, setWeddingDetails] = useState({});
@@ -62,10 +64,12 @@ const Wedding = () => {
             <WeddingCountdown weddingDate={weddingDate} />
             <CoupleSection />
             <Gallery images={images} />
-            <WeddingCard  wedding={weddingDetails}/>
-            <EventsTimeline events={weddingEvents} />
+            <WeddingCard wedding={weddingDetails} />
+            <WeddingTimeline />
+            {/* <EventsTimeline events={weddingEvents} /> */}
             <VenueLocation />
-            <WeddingFooter />
+            <FloatingWhatsAppButton />
+            {/* <WeddingFooter /> */}
         </div>
     );
 };

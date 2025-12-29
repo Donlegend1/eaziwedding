@@ -12,10 +12,11 @@ class PublicWeddingController extends Controller
         if (!$wedding->is_published) {
             return redirect()->route('weddings.unpublished');
         }
-        $wedding->load(['weddingColor', 'gallery']);
+        $wedding->load(['weddingColor', 'gallery', 'coupleDetails']);
 
         return view('wedding.wedding', [
             'wedding' => $wedding,
+            'coupleDetails'  => $wedding->coupleDetails
         ]);
     }
 

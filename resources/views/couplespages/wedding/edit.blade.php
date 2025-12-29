@@ -85,103 +85,36 @@
 <div id="wedding-invitation"></div>
 <div id="wedding-events"></div>
 
-
-<section class="relative py-16 px-6 bg-white text-gray-900">
-    {{-- Header --}}
-    <div class="max-w-3xl mx-auto mb-10 flex items-center justify-between">
-        <h2 class="text-3xl font-playfair text-pink-700 font-semibold flex items-center">
-            <i class="fas fa-map-marker-alt mr-2 text-pink-500 animate-bounce"></i>
-            Venue Location
-        </h2>
-
-        {{-- Edit Button --}}
-        <a 
-            href="#" 
-            class="bg-pink-100 text-pink-700 px-4 py-2 rounded shadow hover:bg-pink-200 transition"
-        >
-            <i class="fas fa-edit mr-1"></i> Edit Location
-        </a>
-    </div>
-
-    {{-- Decorative Divider --}}
-    <div class="text-center mb-6">
-        <span class="text-pink-300 text-2xl">📍 💒 💕</span>
-    </div>
-
-    {{-- Map Embed --}}
-    <div class="max-w-3xl mx-auto overflow-hidden rounded-2xl shadow-lg border-2 border-pink-100">
-        <iframe 
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3172.117681688096!2d-122.0856081846928!3d37.42206597982567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x808fb0a6f0026a1f%3A0xb5a9c0d00e7f6c2d!2sGoogleplex!5e0!3m2!1sen!2sus!4v1676453436259!5m2!1sen!2sus" 
-            width="100%" 
-            height="400" 
-            style="border:0;" 
-            allowfullscreen="" 
-            loading="lazy" 
-            referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-    </div>
-
-    {{-- Bottom Decorations --}}
-    <div class="text-center mt-8">
-        <span class="text-pink-300 text-2xl">💞 🗺️ 💖</span>
-    </div>
-</section>
-
 <section 
     class="relative py-5 px-6 "
 >
   <div id="gallery"></div>
 </section>
+<div id="map"></div>
 
-<section x-data="{ editFooter: false, coupleNames: 'Joy & Kunle', weddingDate: 'March 15, 2025', branding: 'Built with ❤️ by Eaziwedding' }" class="bg-pink-100 text-gray-800 py-10 px-6">
+<section class="bg-pink-100 text-gray-800 py-10 px-6">
     <div class="max-w-6xl mx-auto space-y-6 text-center">
 
         {{-- Display Mode --}}
-        <div x-show="!editFooter" class="space-y-4">
-            <h2 class="text-2xl font-semibold font-playfair text-pink-700" x-text="coupleNames"></h2>
-            <p class="text-gray-600" x-text="weddingDate"></p>
+        <div class="space-y-4">
+            <h2 class="text-2xl font-semibold font-playfair text-pink-700">
+                {{ $coupleDetails->hashtag }}
+            </h2>
 
-            {{-- Social Share --}}
-            <div class="flex justify-center items-center space-x-4">
-                <span class="text-gray-600">Share the love:</span>
-                <a :href="`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`" target="_blank" class="text-pink-600 hover:text-pink-800">
-                    <i class="fab fa-facebook fa-lg"></i>
-                </a>
-                <a :href="`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}`" target="_blank" class="text-pink-600 hover:text-pink-800">
-                    <i class="fab fa-twitter fa-lg"></i>
-                </a>
-                <a :href="`https://api.whatsapp.com/send?text=${encodeURIComponent(window.location.href)}`" target="_blank" class="text-pink-600 hover:text-pink-800">
-                    <i class="fab fa-whatsapp fa-lg"></i>
-                </a>
-            </div>
+            {{-- Format wedding date --}}
+            <p class="text-gray-600">
+                {{ \Carbon\Carbon::parse($wedding->wedding_date)->format('l jS F Y') }}
+            </p>
 
             {{-- Branding --}}
-            <p class="text-sm text-gray-500" x-text="branding"></p>
-
-            <button @click="editFooter = true" class="mt-4 text-sm text-pink-700 underline hover:text-pink-900">
-                ✏️ Edit Footer
-            </button>
+            <p class="text-sm text-gray-500">
+                {{ 'Built with ❤️ by Eaziwedding' }}
+            </p>
         </div>
 
-        {{-- Edit Mode --}}
-        <div x-show="editFooter" x-cloak class="space-y-4">
-            <div class="flex flex-col md:flex-row justify-center gap-4">
-                <input type="text" x-model="coupleNames" placeholder="Couple Names" class="border p-2 rounded w-full md:w-1/3">
-                <input type="text" x-model="weddingDate" placeholder="Wedding Date" class="border p-2 rounded w-full md:w-1/3">
-            </div>
-            <input type="text" x-model="branding" placeholder="Branding text (optional)" class="border p-2 rounded w-full md:w-2/3 mx-auto">
-
-            <div class="flex justify-center gap-4">
-                <button @click="editFooter = false" class="bg-pink-600 text-white px-4 py-2 rounded hover:bg-pink-700">
-                    Save
-                </button>
-                <button @click="editFooter = false" class="text-gray-500 hover:underline">
-                    Cancel
-                </button>
-            </div>
-        </div>
     </div>
 </section>
+
 
 <script>
     window.fromAdmin = @json(true);

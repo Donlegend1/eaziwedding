@@ -60,8 +60,7 @@ export default function Gallery() {
             );
             setImages(response.data);
         } catch (error) {
-            console.error("Error fetching posts:", error);
-            showMessage("Error fetching posts", "error");
+            showMessage("Error fetching Gallery", "error");
         } finally {
             setPageLoading(false);
         }

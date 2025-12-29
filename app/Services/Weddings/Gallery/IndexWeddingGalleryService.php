@@ -10,7 +10,6 @@ class IndexWeddingGalleryService
 {
     public function getByWedding(Wedding $wedding): Collection
     {
-     logger()->info(['' =>$wedding]);
         return Gallery::where('wedding_id', $wedding->id)->get();
     }
 }

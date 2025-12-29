@@ -153,6 +153,7 @@
       </div>
   @endif
         <main  class="flex-grow">
+            <div id="whats-app"></div>
             @yield('content')
         </main>
 

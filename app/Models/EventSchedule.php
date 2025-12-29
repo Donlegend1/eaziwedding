@@ -8,4 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class EventSchedule extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'wedding_id',
+        'title',
+        'description',
+        'time',
+        'created_by' 
+    ];
 }
