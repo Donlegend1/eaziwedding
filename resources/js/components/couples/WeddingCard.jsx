@@ -19,8 +19,8 @@ const WeddingCard = ({ wedding }) => {
                     : new Promise((res) => {
                           img.onload = res;
                           img.onerror = res;
-                      })
-            )
+                      }),
+            ),
         );
     };
 
@@ -138,17 +138,20 @@ const WeddingCard = ({ wedding }) => {
         borderColor: weddingColors.other_color || undefined,
     };
     return (
-        <div className="relative max-w-3xl mx-auto mb-12">
-            {/* Theme Selector */}
-            <div className="no-export flex justify-end mb-6">
-                <div className="flex items-center gap-3 bg-white/80 border border-gray-200 rounded-lg px-3 py-2 shadow-sm">
-                    <label className="font-medium text-gray-600 text-sm">
-                        🎨 Theme:
-                    </label>
+        <div className="max-w-4xl mx-auto mb-16 space-y-8">
+            {/* ======================= */}
+            {/* 🎨 Theme Selector */}
+            {/* ======================= */}
+            <div className="no-export flex justify-end">
+                <div className="flex items-center gap-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-4 py-2 shadow-sm">
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                        Theme
+                    </span>
+
                     <select
                         value={theme}
                         onChange={(e) => setTheme(e.target.value)}
-                        className="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-400 transition bg-white shadow-sm"
+                        className="text-sm rounded-xl border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-rose-400 focus:border-rose-400 transition bg-transparent"
                     >
                         {Object.keys(themes).map((t) => (
                             <option key={t} value={t}>
@@ -159,10 +162,12 @@ const WeddingCard = ({ wedding }) => {
                 </div>
             </div>
 
-            {/* Wedding Card */}
+            {/* ======================= */}
+            {/* 💌 Invitation Card */}
+            {/* ======================= */}
             <div
                 ref={cardRef}
-                className={`relative shadow-xl border rounded-xl p-10 text-center ${dynamicThemeConfig.container}`}
+                className={`relative overflow-hidden rounded-3xl shadow-2xl text-center p-12 md:p-16 ${dynamicThemeConfig.container}`}
                 style={{
                     ...(dynamicThemeConfig.borderImage
                         ? {
@@ -174,41 +179,42 @@ const WeddingCard = ({ wedding }) => {
                     borderColor: dynamicThemeConfig.borderColor,
                 }}
             >
-                {/* Background Image */}
+                {/* Background */}
                 {themeConfig.bgImage && (
                     <img
                         src={themeConfig.bgImage}
                         alt=""
-                        className="absolute inset-0 w-full h-full object-cover z-0"
+                        className="absolute inset-0 w-full h-full object-cover"
                         style={{ opacity: themeConfig.bgOpacity }}
                     />
                 )}
 
-                {/* Card Content */}
-                <div className="relative z-10">
-                    <h2 className="text-2xl font-playfair font-bold mb-4">
+                {/* Soft Overlay */}
+                <div className="absolute inset-0 bg-white/70 backdrop-blur-sm"></div>
+
+                {/* Content */}
+                <div className="relative z-10 space-y-6">
+                    {/* Title */}
+                    <h2 className="font-playfair text-3xl md:text-4xl font-semibold">
                         <span
                             style={{
                                 color: dynamicThemeConfig.primaryTextColor,
                             }}
                         >
-                            You're Invited!
+                            You're Invited
                         </span>
                     </h2>
-                    <p className="text-lg mb-6 opacity-80">
-                        <span
-                            style={{
-                                color: dynamicThemeConfig.secondaryTextColor,
-                            }}
-                        >
-                            We joyfully invite you to celebrate the union of
-                        </span>
+
+                    <p className="text-gray-600 max-w-xl mx-auto">
+                        We joyfully invite you to celebrate the union of
                     </p>
+
+                    {/* Couple Names */}
                     <h1
-                        className="text-4xl font-playfair font-semibold mb-2"
+                        className="font-playfair text-4xl md:text-5xl font-bold"
                         style={{ color: dynamicThemeConfig.secondaryTextColor }}
                     >
-                        {wedding?.groom_name || "No Name"}{" "}
+                        {wedding?.groom_name || "Groom"}{" "}
                         <span
                             style={{
                                 color: dynamicThemeConfig.primaryTextColor,
@@ -216,17 +222,14 @@ const WeddingCard = ({ wedding }) => {
                         >
                             &
                         </span>{" "}
-                        {wedding?.bride_name || "No Name"}
+                        {wedding?.bride_name || "Bride"}
                     </h1>
-                    {/* Families */}
-                    <p className="text-gray-700 italic mb-2">
-                        Son of {wedding?.groom_family || "_______"}
-                    </p>
-                    <p className="text-gray-700 italic mb-6">
-                        Daughter of {wedding?.bride_family || "_______"}
-                    </p>
-                    {/* White Wedding */}
-                    <p className="text-md italic mb-6 opacity-75">
+
+                    {/* Divider */}
+                    <div className="mx-auto w-24 h-px bg-gradient-to-r from-transparent via-rose-400 to-transparent"></div>
+
+                    {/* Wedding Date */}
+                    <p className="text-lg text-gray-700">
                         {wedding?.wedding_date
                             ? new Date(wedding.wedding_date).toLocaleDateString(
                                   "en-US",
@@ -235,154 +238,87 @@ const WeddingCard = ({ wedding }) => {
                                       year: "numeric",
                                       month: "long",
                                       day: "numeric",
-                                  }
+                                  },
                               )
-                            : "Date TBD"}
+                            : "Date To Be Announced"}
                     </p>
-                    <p className="text-md mb-2">
+
+                    {/* Venue */}
+                    <p className="text-gray-600">
                         Venue:{" "}
                         <span className="font-semibold">
-                            {wedding?.white_venue || "Coming soon..."}
+                            {wedding?.white_venue || "Coming Soon"}
                         </span>
                     </p>
-                    {/* Traditional Wedding (only show if provided) */}
-                    {wedding?.trad_date && (
-                        <div className="mt-6">
-                            <p className="text-gray-600 text-md italic">
-                                Traditional Wedding:
-                            </p>
-                            <p className="text-gray-500 text-md italic">
-                                {new Date(wedding.trad_date).toLocaleDateString(
-                                    "en-US",
-                                    {
-                                        weekday: "long",
-                                        year: "numeric",
-                                        month: "long",
-                                        day: "numeric",
-                                    }
-                                )}
-                            </p>
-                            <p className="text-gray-700 text-md">
-                                Venue:{" "}
-                                <span className="font-semibold">
-                                    {wedding?.trad_venue || "Coming soon..."}
-                                </span>
-                            </p>
-                        </div>
-                    )}
-                    {/* Coordinates (optional, show if present) */}
-                    {(wedding?.venue_lat || wedding?.venue_lng) && (
-                        <p className="text-xs text-gray-500 mt-2">
-                            White Wedding Location: {wedding.venue_lat},{" "}
-                            {wedding.venue_lng}
-                        </p>
-                    )}
-                    {(wedding?.trad_lat || wedding?.trad_lng) && (
-                        <p className="text-xs text-gray-500 mt-2">
-                            Traditional Wedding Location: {wedding.trad_lat},{" "}
-                            {wedding.trad_lng}
-                        </p>
-                    )}
-                    {/* Invitation Message and Slogan */}
+
+                    {/* Invitation Message */}
                     {wedding?.invitation_message && (
-                        <p className="text-md italic mt-4 opacity-80">
+                        <p className="italic text-gray-700 max-w-lg mx-auto">
                             {wedding.invitation_message}
                         </p>
                     )}
+
+                    {/* Slogan */}
                     {wedding?.slogan && (
-                        <p className="text-md font-bold mt-2 text-pink-600">
-                            <span
-                                style={{
-                                    color: dynamicThemeConfig.primaryTextColor,
-                                }}
-                            >
-                                {wedding.slogan}
-                            </span>
+                        <p
+                            className="font-semibold text-lg"
+                            style={{
+                                color: dynamicThemeConfig.primaryTextColor,
+                            }}
+                        >
+                            {wedding.slogan}
                         </p>
                     )}
-                    {wedding.wedding_color && (
-                        <div className="my-5">
-                            <p className="font-semibold">Colours of the day</p>
-                            <div className="flex items-center justify-center gap-2 mt-2">
-                                <span
-                                    style={{
-                                        display: "inline-block",
-                                        width: "32px",
-                                        height: "32px",
-                                        borderRadius: "50%",
-                                        backgroundColor:
-                                            wedding.wedding_color
-                                                ?.primary_color,
-                                        border: "2px solid #eee",
-                                    }}
-                                    title={wedding.wedding_color?.primary_color}
-                                ></span>
-                                <span
-                                    style={{
-                                        display: "inline-block",
-                                        width: "32px",
-                                        height: "32px",
-                                        borderRadius: "50%",
-                                        backgroundColor:
-                                            wedding.wedding_color
-                                                ?.secondary_color,
-                                        border: "2px solid #eee",
-                                    }}
-                                    title={
-                                        wedding.wedding_color?.secondary_color
-                                    }
-                                ></span>
-                                <span
-                                    style={{
-                                        display: "inline-block",
-                                        width: "32px",
-                                        height: "32px",
-                                        borderRadius: "50%",
-                                        backgroundColor:
-                                            wedding.wedding_color
-                                                ?.tertiary_color,
-                                        border: "2px solid #eee",
-                                    }}
-                                    title={
-                                        wedding.wedding_color?.tertiary_color
-                                    }
-                                ></span>
-                                <span
-                                    style={{
-                                        display: "inline-block",
-                                        width: "32px",
-                                        height: "32px",
-                                        borderRadius: "50%",
-                                        backgroundColor:
-                                            wedding.wedding_color?.other_color,
-                                        border: "2px solid #eee",
-                                    }}
-                                    title={wedding.wedding_color?.other_color}
-                                ></span>
+
+                    {/* Wedding Colors */}
+                    {wedding?.wedding_color && (
+                        <div className="pt-6">
+                            <p className="text-sm font-semibold mb-3 text-gray-600">
+                                Colors Of The Day
+                            </p>
+
+                            <div className="flex justify-center gap-3">
+                                {[
+                                    wedding.wedding_color.primary_color,
+                                    wedding.wedding_color.secondary_color,
+                                    wedding.wedding_color.tertiary_color,
+                                    wedding.wedding_color.other_color,
+                                ].map((color, index) =>
+                                    color ? (
+                                        <span
+                                            key={index}
+                                            className="w-8 h-8 rounded-full border border-gray-200 shadow-sm"
+                                            style={{ backgroundColor: color }}
+                                            title={color}
+                                        />
+                                    ) : null,
+                                )}
                             </div>
                         </div>
                     )}
 
-                    {/* Cover Photo */}
-
-                    <p className="text-sm mt-4 opacity-80">
+                    {/* Footer Message */}
+                    <p className="text-sm text-gray-500 pt-6">
                         Kindly save the date and join us in celebrating this
-                        special day.
+                        special moment.
                     </p>
                 </div>
             </div>
 
-            {/* Export Buttons */}
-            <div className="no-export flex justify-center gap-4 mt-6">
+            {/* ======================= */}
+            {/* 📤 Export Buttons */}
+            {/* ======================= */}
+            <div className="no-export flex justify-center gap-4">
                 <button
                     onClick={saveAsImage}
-                    className="bg-pink-600 text-white px-4 py-2 rounded shadow hover:bg-pink-700"
+                    className="px-6 py-2.5 rounded-2xl bg-rose-500 text-white shadow-md hover:bg-rose-600 transition"
                 >
                     Save as Image
                 </button>
+
                 <button
                     onClick={saveAsPDF}
-                    className="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700"
+                    className="px-6 py-2.5 rounded-2xl bg-emerald-500 text-white shadow-md hover:bg-emerald-600 transition"
                 >
                     Save as PDF
                 </button>

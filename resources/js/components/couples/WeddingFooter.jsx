@@ -47,8 +47,7 @@ const WeddingFooter = () => {
             </div>
 
             {/* Branding */}
-            <p className="text-sm text-gray-500">{branding}</p>
-
+            {/* <p className="text-sm text-gray-500">{branding}</p> */}
             
           </div>
         )}

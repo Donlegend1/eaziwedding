@@ -31,187 +31,171 @@
     @vite(['resources/css/app.css', 'resources/js/app.js']) 
 
 </head>
-<body class="bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-100 min-h-screen flex flex-col">
-    <div id="app" class="flex flex-col flex-grow">
-     
-   <header x-data="{ openMobileNav: false, showLogoutModal: false }" class="bg-black dark:bg-gray-800 text-white shadow sticky top-0 z-50">
+<body 
+    class="bg-gray-100 dark:bg-gray-950" 
+    x-data="{ sidebarOpen: false, logoutModal: false }"
+>
 
-    <!-- Top Bar -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-        <!-- Logo & Tag -->
-        <div class="flex items-center space-x-3">
-            <a href="/" class="flex items-center space-x-2">
-                <img src="/logo/logo.png" alt="KingsleyKhord logo" class="h-12">
-            </a>
-            
-        </div>
+<div class="flex h-screen overflow-hidden">
 
-        <!-- Search (desktop only) -->
-        <div class="hidden lg:flex flex-1 justify-center">
-            <div class="relative w-full max-w-md">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <i class="fa fa-search text-gray-400"></i>
-                </span>
-                <input type="text" placeholder="Search..." class="w-full pl-10 pr-4 py-2 rounded-full bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FFD736] text-sm">
-            </div>
-        </div>
+    {{-- Mobile Overlay --}}
+    <div 
+        x-show="sidebarOpen"
+        x-transition.opacity
+        @click="sidebarOpen = false"
+        class="fixed inset-0 bg-black/50 z-40 md:hidden"
+    ></div>
 
-        <!-- Right Nav + Mobile Toggle -->
-        <div class="flex items-center space-x-4">
-            <nav class="hidden lg:flex items-center space-x-4 text-sm font-medium">
-                    <button @click="showLogoutModal = true" class="px-4 py-1.5 rounded-md text-gray-800 bg-gray-100 hover:bg-[#FFD736] transition">Logout</button>
-            </nav>
+    {{-- Sidebar --}}
+    <aside 
+        class="fixed md:static inset-y-0 left-0 w-64 bg-white dark:bg-gray-900 shadow-lg z-50 transform md:translate-x-0 transition-transform duration-300"
+        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
+    >
 
-            <!-- Mobile toggle -->
-            <button @click="openMobileNav = true" class="lg:hidden">
-                <i class="fa fa-bars text-xl"></i>
+        <div class="p-6 border-b dark:border-gray-800 flex justify-between items-center">
+            <h1 class="text-xl font-bold"><a href='/'>💍 Wedding Admin</a> </h1>
+
+            {{-- Close button (mobile only) --}}
+            <button @click="sidebarOpen = false" class="md:hidden text-gray-500">
+                <i class="fa fa-times text-lg"></i>
             </button>
         </div>
-    </div>
-     @php
-    $navItems = [
-        ['url' => 'home', 'label' => 'Home', 'icon' => 'fa-solid fa-house'],
-        ['url' => 'user/weddings', 'label' => 'My Weddings', 'icon' => 'fa fa-user-friends'],
-        ['url' => 'user/weddings/create', 'label' => 'Add Wedding', 'icon' => 'fa-solid fa-plus'],
-        ['url' => 'profile', 'label' => 'Profile', 'icon' => 'fa-solid fa-user'],
-        ['url' => 'support', 'label' => 'Support', 'icon' => 'fa-solid fa-life-ring'],
-    ];
-@endphp
 
-    <!-- Desktop Nav Bar -->
-    <div class="hidden md:block bg-black border-t border-gray-700">
-        <div class=" flex justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div class="flex flex-wrap">
-                @foreach ($navItems as $item)
-                    <a href="/{{ $item['url'] }}"
-                    class="flex items-center gap-2 px-3 py-2 rounded text-sm transition
-                    {{ Request::is($item['url']) ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-[#FFD736]' }}">
-                        <i class="{{ $item['icon'] }} text-white text-base"></i>
-                        <span>{{ $item['label'] }}</span>
-                    </a>
-                @endforeach
-            </div>
+        <nav class="flex-1 p-4 space-y-2">
+
+            <a href="/home"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <i class="fa fa-home"></i>
+                Dashboard
+            </a>
+
+            <a href="/user/weddings"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <i class="fa fa-heart"></i>
+                Weddings
+            </a>
+
+            <a href="#"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <i class="fa fa-users"></i>
+                Guests
+            </a>
+
+            <a href="#"
+               class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                <i class="fa fa-chart-line"></i>
+                Analytics
+            </a>
+
+        </nav>
+
+        <div class="p-4 border-t dark:border-gray-800">
+
+            <button 
+                @click="logoutModal = true"
+                class="w-full bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition"
+            >
+                Logout
+            </button>
+
         </div>
-    </div>
 
+    </aside>
 
-    <!-- Mobile Sidebar Nav -->
-    <div x-show="openMobileNav" class="fixed inset-0 z-50 flex" x-transition>
-        <div class="fixed inset-0 bg-black bg-opacity-60" @click="openMobileNav = false"></div>
+    {{-- Main Area --}}
+    <div class="flex-1 flex flex-col overflow-y-auto">
 
-        <div class="relative bg-black text-white w-72 max-w-full h-full overflow-y-auto p-4 transform transition-transform duration-300" :class="openMobileNav ? 'translate-x-0' : '-translate-x-full'">
-            <div class="flex justify-end mb-4">
-                <button @click="openMobileNav = false">
-                    <i class="fa fa-times text-xl text-white"></i>
+        {{-- Topbar --}}
+        <header class="bg-white dark:bg-gray-900 shadow px-6 py-4 flex justify-between items-center">
+
+            <div class="flex items-center gap-4">
+
+                {{-- Hamburger (mobile only) --}}
+                <button 
+                    @click="sidebarOpen = true"
+                    class="md:hidden text-gray-700 dark:text-gray-300"
+                >
+                    <i class="fa fa-bars text-xl"></i>
                 </button>
+
+                <h2 class="text-lg font-semibold">
+                    @yield('title', 'Dashboard')
+                </h2>
             </div>
 
-            <div class="space-y-6">
-                <div class="flex flex-col divide-y divide-gray-700 border border-gray-700 rounded-md">
-                    @foreach ($navItems as $item)
-                        <a href="/{{ $item['url'] }}" class="flex items-center gap-3 px-3 py-3 text-sm transition {{ Request::is($item['url']) ? 'bg-gray-700 text-white' : 'hover:text-[#FFD736]' }}">
-                            <i class="{{ $item['icon'] }} text-[#FFD736] text-lg"></i>
-                            <span>{{ $item['label'] }}</span>
-                        </a>
-                    @endforeach
-                </div>
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-gray-500">
+                    {{ auth()->user()->name }}
+                </span>
 
-                <button @click="showLogoutModal = true" class="mt-4 w-full text-sm font-semibold px-4 py-2 rounded-md hover:bg-[#FFD736] text-white bg-red-500">
-                    Logout <i class="fa fa-sign-out-alt ml-2"></i>
-                </button>
+                <div class="w-10 h-10 bg-gray-300 rounded-full"></div>
             </div>
-        </div>
-    </div>
 
-    <!-- Logout Modal -->
-    <div x-show="showLogoutModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div @click.away="showLogoutModal = false" class="bg-white text-black rounded-lg shadow-xl w-full max-w-sm p-6">
-            <div class="text-center mb-4">
-                <h2 class="text-lg font-semibold mb-2">Confirm Logout</h2>
-                <p class="text-gray-600">Are you sure you want to log out?</p>
-            </div>
-            <div class="flex justify-between space-x-3">
-                <button @click="showLogoutModal = false" class="px-4 py-2 text-sm text-gray-600 bg-gray-200 rounded hover:bg-gray-300">Cancel</button>
-                <form id="logout-form" method="POST" action="{{ route('logout') }}" class="hidden">@csrf</form>
-                <button @click="document.getElementById('logout-form').submit()" class="px-4 py-2 text-sm text-white bg-red-600 rounded hover:bg-red-700">Logout</button>
-            </div>
-        </div>
-    </div>
+        </header>
 
-</header>
-
-
-    @if(session()->has('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            {{ session()->get('success') }}
-        </div>
-    @endif
-
-  @if(session()->has('error'))
-      <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-          {{ session()->get('error') }}
-      </div>
-  @endif
-        <main  class="flex-grow">
+        <main class="flex-grow">
             <div id="whats-app"></div>
             @yield('content')
         </main>
 
-         <footer class="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-5">
-            <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-                <div class="flex items-center">
-                    <div>&copy; {{ date('Y') }} {{ config('app.name') }}</div>
-                    <div class="h-4 border-l border-gray-400 mx-2"></div>
-                    <div>All rights reserved.</div>
-                </div>
+        <footer class="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-5">
+            <div class="max-w-7xl mx-auto px-4 flex justify-center text-sm text-gray-500 dark:text-gray-400">
+                &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
             </div>
         </footer>
+
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const burger = document.querySelector('.navbar-burger');
-            const nav = document.getElementById('mobile-nav');
 
-            burger?.addEventListener('click', () => {
-                nav.classList.toggle('hidden');
-            });
-        });
-    </script>
+    </div>
+    {{-- Logout Modal --}}
+    <div 
+        x-show="logoutModal"
+        x-transition
+        class="fixed inset-0 flex items-center justify-center z-50"
+        style="display: none;"
+    >
 
-    <script>
-  function changeTab(tab) {
-    // Hide all tab contents
-    const contents = document.querySelectorAll('.tab-content');
-    contents.forEach(content => {
-      content.classList.add('hidden');
-    });
+        {{-- Overlay --}}
+        <div 
+            @click="logoutModal = false"
+            class="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        ></div>
 
-    // Remove active state from all buttons
-    const buttons = document.querySelectorAll('[data-tab]');
-    buttons.forEach(button => {
-      button.classList.remove('bg-gray-300');
-      button.classList.add('bg-transparent');
-    });
+        {{-- Modal Card --}}
+        <div 
+            class="relative bg-white dark:bg-gray-900 rounded-2xl shadow-xl w-full max-w-md p-6"
+        >
+            <h3 class="text-lg font-semibold mb-3">
+                Confirm Logout
+            </h3>
 
-    // Show content of the selected tab
-    const activeContent = document.querySelector(`[data-content="${tab}"]`);
-    activeContent.classList.remove('hidden');
+            <p class="text-gray-600 dark:text-gray-400 mb-6">
+                Are you sure you want to log out of your account?
+            </p>
 
-    // Add active state to the selected button
-    const activeButton = document.querySelector(`[data-tab="${tab}"]`);
-    activeButton.classList.remove('bg-transparent');
-    activeButton.classList.add('bg-gray-300');
-  }
+            <div class="flex justify-end gap-3">
 
-  // Initially set the first tab as active
-  document.addEventListener("DOMContentLoaded", function() {
-    changeTab('beginners');
-  });
-</script>
+                {{-- Cancel --}}
+                <button 
+                    @click="logoutModal = false"
+                    class="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition"
+                >
+                    Cancel
+                </button>
 
- <script>
-    window.authUser = @json(auth()->user());
-</script>
+                {{-- Confirm Logout --}}
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button 
+                        type="submit"
+                        class="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition"
+                    >
+                        Yes, Logout
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
 </body>
 </html>

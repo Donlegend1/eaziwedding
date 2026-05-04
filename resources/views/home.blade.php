@@ -1,70 +1,133 @@
 @extends('layouts.couples')
 
+@section('title', 'Dashboard')
+
 @section('content')
 
-<section class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white py-10 px-4">
-    <div class="max-w-7xl mx-auto space-y-6">
+<div class="space-y-8 p-5">
 
-        {{-- Greeting --}}
-        <div class="text-center">
-            <h2 class="text-2xl md:text-3xl font-bold">Hello, Legend 👋</h2>
-            <p class="text-gray-500 dark:text-gray-400 mt-1">Welcome back! You currently manage <span class="font-semibold text-gray-700 dark:text-white">5 wedding pages</span>.</p>
+    {{-- Greeting Section --}}
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">Welcome back, {{ auth()->user()->name }} 👋</h1>
+            <p class="text-gray-500 dark:text-gray-400">
+                You are managing <span class="font-semibold">{{ $weddingCount ?? 5 }}</span> wedding websites.
+            </p>
         </div>
 
-        {{-- Summary Stats --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {{-- Total Weddings --}}
-            <div class="bg-gray-100 dark:bg-gray-800 p-5 rounded-lg shadow-sm">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fa fa-heart text-red-500 text-xl"></i>
-                    <span class="font-medium">Weddings Created</span>
-                </div>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">5</p>
-                <p class="text-sm text-gray-500">Total weddings you’ve created</p>
-            </div>
-
-            {{-- Upcoming This Month --}}
-            <div class="bg-gray-100 dark:bg-gray-800 p-5 rounded-lg shadow-sm">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fa fa-calendar-day text-blue-500 text-xl"></i>
-                    <span class="font-medium">This Month</span>
-                </div>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">2</p>
-                <p class="text-sm text-gray-500">Weddings scheduled this month</p>
-            </div>
-
-            {{-- Pending RSVPs --}}
-            <div class="bg-gray-100 dark:bg-gray-800 p-5 rounded-lg shadow-sm">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fa fa-envelope-open-text text-yellow-500 text-xl"></i>
-                    <span class="font-medium">Pending RSVPs</span>
-                </div>
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">17</p>
-                <p class="text-sm text-gray-500">Guests yet to confirm</p>
-            </div>
-
-            {{-- Milestone --}}
-            <div class="bg-green-100 dark:bg-green-900 text-green-900 dark:text-green-200 p-5 rounded-lg shadow-sm">
-                <div class="flex items-center gap-3 mb-2">
-                    <i class="fa fa-trophy text-green-600 dark:text-green-300 text-xl"></i>
-                    <span class="font-medium">🎉 Milestone</span>
-                </div>
-                <p class="text-base font-semibold">You just created your <span class="text-lg font-bold">10<sup>th</sup></span> wedding!</p>
-            </div>
-        </div>
-
-        {{-- Optional Quick Actions (if needed) --}}
-        
-        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
-            <div class="flex flex-wrap gap-4">
-                <a href="/user/weddings/create" class="bg-black text-white font-medium px-4 py-2 rounded hover:bg-yellow-400 transition">+ Add New Wedding</a>
-                <a href="/user/weddings" class="bg-gray-200 dark:bg-gray-700 text-black dark:text-white font-medium px-4 py-2 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition">📋 View All Weddings</a>
-            </div>
-        </div>
-       
-        
+        <a href="/user/weddings/create"
+           class="bg-black text-white px-5 py-2 rounded-xl shadow hover:bg-yellow-400 hover:text-black transition">
+            + Create New Wedding
+        </a>
     </div>
-</section>
+
+    {{-- Stats Cards --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        {{-- Total Weddings --}}
+        <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-sm text-gray-500">Total Weddings</p>
+                    <p class="text-3xl font-bold mt-2">{{ $weddingCount ?? 0 }}</p>
+                </div>
+                <div class="bg-pink-100 text-pink-600 p-3 rounded-xl">
+                    <i class="fa fa-heart"></i>
+                </div>
+            </div>
+        </div>
+
+        {{-- This Month --}}
+        <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-sm text-gray-500">This Month</p>
+                    <p class="text-3xl font-bold mt-2">{{ $thisMonth ?? 2 }}</p>
+                </div>
+                <div class="bg-blue-100 text-blue-600 p-3 rounded-xl">
+                    <i class="fa fa-calendar-day"></i>
+                </div>
+            </div>
+        </div>
+
+        {{-- Pending RSVPs --}}
+        <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-sm text-gray-500">Pending RSVPs</p>
+                    <p class="text-3xl font-bold mt-2">{{ $pendingRsvps ?? 0 }}</p>
+                </div>
+                <div class="bg-yellow-100 text-yellow-600 p-3 rounded-xl">
+                    <i class="fa fa-envelope"></i>
+                </div>
+            </div>
+        </div>
+
+        {{-- Milestone --}}
+        <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-6 rounded-2xl shadow-lg">
+            <p class="text-sm opacity-80">Milestone 🎉</p>
+            <p class="text-lg font-semibold mt-2">
+                You just launched your {{ $weddingCount }} wedding website!
+            </p>
+        </div>
+
+    </div>
+
+    {{-- Recent Weddings Section --}}
+    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow p-6">
+
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Recent Weddings</h3>
+            <a href="/user/weddings" class="text-sm text-yellow-500 hover:underline">
+                View all
+            </a>
+        </div>
+
+        <div class="space-y-4">
+
+            @forelse($recentWeddings ?? [] as $wedding)
+                <div class="flex justify-between items-center p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                    <div>
+                        <p class="font-semibold">{{ $wedding->title }}</p>
+                        <p class="text-sm text-gray-500">{{ $wedding->event_date }}</p>
+                    </div>
+
+                    <a href="{{ route('weddings.show', $wedding->slug) }}"
+                    class="text-sm bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                        Manage
+                    </a>
+                </div>
+
+            @empty
+
+                {{-- Empty State --}}
+                <div class="flex flex-col items-center justify-center text-center py-12 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">
+
+                    <div class="bg-pink-100 dark:bg-pink-900/30 text-pink-600 dark:text-pink-300 p-4 rounded-full mb-4">
+                        <i class="fa fa-heart text-2xl"></i>
+                    </div>
+
+                    <h4 class="text-lg font-semibold mb-2">
+                        No Recent Weddings Yet
+                    </h4>
+
+                    <p class="text-gray-500 dark:text-gray-400 max-w-sm mb-6">
+                        You haven't created any wedding websites yet. Start by creating your first wedding page to manage guests, RSVP, schedules and more.
+                    </p>
+
+                    <a href="/user/weddings/create"
+                    class="bg-black text-white px-6 py-2 rounded-xl hover:bg-yellow-400 hover:text-black transition">
+                        + Create Your First Wedding
+                    </a>
+
+                </div>
+
+            @endforelse
+
+        </div>
+
+    </div>
+
+</div>
 
 @endsection

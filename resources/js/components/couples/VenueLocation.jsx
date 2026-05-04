@@ -7,7 +7,7 @@ import {
     StandaloneSearchBox,
     DirectionsRenderer,
 } from "@react-google-maps/api";
-import { Loader } from "lucide-react";
+import { Loader, MapPin, Search, Save, Navigation } from "lucide-react";
 import {
     useFlashMessage,
     FlashMessageProvider,
@@ -30,6 +30,8 @@ const VenueLocation = () => {
     const [loading, setLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(false);
     const [searchInput, setSearchInput] = useState("");
+    const [selectedAddress, setSelectedAddress] = useState("");
+    const [isGeocoding, setIsGeocoding] = useState(false);
 
     const searchBoxRef = useRef(null);
     const inputRef = useRef(null);
@@ -43,10 +45,6 @@ const VenueLocation = () => {
         return parts[0] || "";
     })();
 
-    /* ---------------------------------------------
-        Helpers
-    --------------------------------------------- */
-
     const getBrowserLocation = () =>
         new Promise((resolve, reject) => {
             if (!navigator.geolocation) return reject();
@@ -59,10 +57,6 @@ const VenueLocation = () => {
                 () => reject()
             );
         });
-
-    /* ---------------------------------------------
-        Fetch venue location
-    --------------------------------------------- */
 
     const handleGetMapLocation = async () => {
         try {
@@ -98,9 +92,33 @@ const VenueLocation = () => {
         handleGetMapLocation();
     }, []);
 
-    /* ---------------------------------------------
-        Save (admin only)
-    --------------------------------------------- */
+    const reverseGeocode = (lat, lng) => {
+        if (!window.google?.maps?.Geocoder) return;
+
+        setIsGeocoding(true);
+        const geocoder = new window.google.maps.Geocoder();
+        const latlng = { lat: parseFloat(lat), lng: parseFloat(lng) };
+
+        geocoder.geocode({ location: latlng }, (results, status) => {
+            if (status === "OK") {
+                if (results[0]) {
+                    setSelectedAddress(results[0].formatted_address);
+                } else {
+                    setSelectedAddress("No address found");
+                }
+            } else {
+                setSelectedAddress("Error: " + status);
+            }
+            setIsGeocoding(false);
+        });
+    };
+
+    useEffect(() => {
+        if (position) {
+            reverseGeocode(position.lat, position.lng);
+        }
+    }, [position?.lat, position?.lng]);
+
 
     const handleSave = async () => {
         if (!position || !isAdmin) return;
@@ -122,9 +140,6 @@ const VenueLocation = () => {
         }
     };
 
-    /* ---------------------------------------------
-        Search
-    --------------------------------------------- */
 
     const onPlacesChanged = () => {
         const box = searchBoxRef.current;
@@ -156,10 +171,6 @@ const VenueLocation = () => {
         });
     };
 
-    /* ---------------------------------------------
-        Map interactions
-    --------------------------------------------- */
-
     const onMapClick = (e) => {
         if (!isAdmin) return;
         setPosition({
@@ -167,10 +178,6 @@ const VenueLocation = () => {
             lng: e.latLng.lng(),
         });
     };
-
-    /* ---------------------------------------------
-        Directions
-    --------------------------------------------- */
 
     const openDirections = () => {
         if (!position) return;
@@ -207,9 +214,6 @@ const VenueLocation = () => {
         getDirections();
     }, [position]);
 
-    /* ---------------------------------------------
-        Render
-    --------------------------------------------- */
 
     return (
         <LoadScript
@@ -217,44 +221,75 @@ const VenueLocation = () => {
             libraries={libraries}
         >
             <section className="py-16 px-6 bg-white">
-                <div className="max-w-3xl mx-auto mb-6 flex items-center justify-between">
-                    <h2 className="text-3xl font-semibold text-pink-700">
+                <div className="max-w-3xl mx-auto mb-8 text-center md:text-left">
+                    <h2 className="text-4xl font-bold bg-gradient-to-r from-pink-700 to-rose-500 bg-clip-text text-transparent">
                         Venue Location
                     </h2>
-
-                    {!isAdmin && (
-                        <button
-                            onClick={openDirections}
-                            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-                        >
-                            Get Directions
-                        </button>
-                    )}
+                    <p className="text-gray-500 mt-2">
+                        Set the exact location where your magical day will take place.
+                    </p>
                 </div>
 
-                {isAdmin && (
-                    <div className="max-w-3xl mx-auto mb-4 flex gap-3">
-                        <button
-                            onClick={() => {
-                                setShowSearchModal(true);
-                                setTimeout(
-                                    () => inputRef.current?.focus(),
-                                    100
-                                );
-                            }}
-                            className="bg-pink-500 text-white px-4 py-2 rounded-lg"
-                        >
-                            Search place
-                        </button>
+                <div className="max-w-3xl mx-auto mb-8">
+                    <div className="bg-white rounded-3xl p-6 shadow-xl border border-pink-100 flex flex-col md:flex-row gap-6 items-start md:items-center">
+                        <div className="flex-1 space-y-3">
+                            <div className="flex items-center gap-2 text-pink-600 font-medium uppercase tracking-wider text-xs">
+                                <MapPin size={14} className="animate-pulse" />
+                                <span>Selected Location</span>
+                            </div>
+                            <div className="min-h-[3rem]">
+                                {isGeocoding ? (
+                                    <div className="flex items-center gap-2 text-gray-400">
+                                        <Loader size={16} className="animate-spin" />
+                                        <span className="text-sm italic">Identifying address...</span>
+                                    </div>
+                                ) : (
+                                    <h3 className="text-lg font-semibold text-gray-800 leading-tight">
+                                        {selectedAddress || "Pick a location on the map"}
+                                    </h3>
+                                )}
+                            </div>
+                            <div className="flex gap-4 text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded-lg w-fit">
+                                <span>Lat: {position?.lat?.toFixed(6)}</span>
+                                <span>Lng: {position?.lng?.toFixed(6)}</span>
+                            </div>
+                        </div>
 
-                        <button
-                            onClick={handleSave}
-                            className="bg-green-600 text-white px-4 py-2 rounded-lg"
-                        >
-                            {loading ? <Loader size={16} /> : "Save location"}
-                        </button>
+                        <div className="flex flex-wrap gap-2 w-full md:w-auto mt-2 md:mt-0">
+                            {isAdmin ? (
+                                <>
+                                    <button
+                                        onClick={() => {
+                                            setShowSearchModal(true);
+                                            setTimeout(() => inputRef.current?.focus(), 100);
+                                        }}
+                                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-pink-100 text-pink-600 px-5 py-3 rounded-2xl font-semibold hover:bg-pink-200 transition-all duration-300"
+                                    >
+                                        <Search size={18} />
+                                        <span>Search Place</span>
+                                    </button>
+
+                                    <button
+                                        onClick={handleSave}
+                                        disabled={loading || !position}
+                                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-pink-600 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-pink-200 hover:bg-pink-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none"
+                                    >
+                                        {loading ? <Loader size={18} className="animate-spin" /> : <Save size={18} />}
+                                        <span>Save Venue</span>
+                                    </button>
+                                </>
+                            ) : (
+                                <button
+                                    onClick={openDirections}
+                                    className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all duration-300"
+                                >
+                                    <Navigation size={18} />
+                                    <span>Get Directions</span>
+                                </button>
+                            )}
+                        </div>
                     </div>
-                )}
+                </div>
 
                 <div className="max-w-3xl mx-auto rounded-2xl overflow-hidden shadow border">
                     {position && (

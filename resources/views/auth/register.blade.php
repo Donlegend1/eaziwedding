@@ -59,6 +59,11 @@
                     </button>
                 </div>
 
+                <!-- reCAPTCHA -->
+                <div class="flex justify-center py-2">
+                    <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site') }}"></div>
+                </div>
+
                 <button type="submit" class="bg-black hover:bg-[#a7923e] text-white font-semibold py-3 px-6 rounded transition-colors w-full">
                     Continue <i class="fa fa-paper-plane ml-2"></i>
                 </button>

@@ -2,64 +2,158 @@
 
 @section('content')
 
-<section class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white py-10 px-4">
-    <div class="max-w-7xl mx-auto space-y-6">
+<section class="bg-gray-50 dark:bg-gray-950 min-h-screen py-10 px-4">
+    <div class="max-w-7xl mx-auto space-y-8">
 
-        <div class="flex justify-between items-center">
-            <h3 class="text-xl font-semibold">📅 Recent Weddings</h3>
-            <a href="/weddings" class="text-sm text-blue-600 hover:underline">View All</a>
+        {{-- Header Section --}}
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+                    All Weddings
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-1">
+                    Manage and monitor all wedding websites in one place.
+                </p>
+            </div>
+
+            <a href="/user/weddings/create"
+               class="bg-black text-white px-6 py-2 rounded-xl shadow hover:bg-yellow-400 hover:text-black transition">
+                + Create Wedding
+            </a>
         </div>
 
-        <div class="overflow-x-auto bg-gray-50 dark:bg-gray-800 rounded-lg shadow">
-            <table class="min-w-full text-sm text-left whitespace-nowrap">
-                <thead class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 uppercase text-xs">
-                    <tr>
-                        <th class="px-6 py-4">#</th>
-                        <th class="px-6 py-4">Couple Name</th>
-                        <th class="px-6 py-4">Wedding Date</th>
-                        <th class="px-6 py-4">RSVPs</th>
-                        <th class="px-6 py-4">Status</th>
-                        <th class="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                    @foreach ($weddings as $index => $wedding)
-                        <tr>
-                            <td class="px-6 py-4">{{ $index + 1 }}</td>
-                            <td class="px-6 py-4 font-medium">
-                               {{ "{$wedding->groom_name} & {$wedding->bride_name}" }}
-                           </td>
-                            <td class="px-6 py-4">{{ \Carbon\Carbon::parse($wedding->wedding_date)->format('M d, Y') }}</td>
-                            <td class="px-6 py-4">{{ $wedding->rsvp_count ?? 0 }}</td>
-                            <td class="px-6 py-4">
-                                @if(\Carbon\Carbon::parse($wedding->wedding_date)->isPast())
-                                    <span class="text-red-500">Completed</span>
-                                @else
-                                    <span class="text-green-500">Upcoming</span>
-                                @endif
-                            </td>
-                            <td class="px-6 py-4 text-right space-x-2">
-                                <a href="/{{ $wedding->slug }}/weddings/edit" class="text-black hover:text-gray-500">
-                                    <span class="fa fa-edit"></span>
-                                </a>
-                                <a href="/{{ $wedding->slug }}" target="blank" class="text-black hover:text-gray-500">
-                                    <span class="fa fa-eye"></span>
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
+        {{-- Card Container --}}
+        <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-lg overflow-hidden">
 
-                    @if($weddings->isEmpty())
+            {{-- Table Header --}}
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
+                <h3 class="font-semibold text-gray-800 dark:text-gray-200">
+                    Wedding List
+                </h3>
+                <span class="text-sm text-gray-500">
+                    {{ $weddings->count() }} total
+                </span>
+            </div>
+
+            {{-- Table --}}
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-xs uppercase tracking-wider">
                         <tr>
-                            <td colspan="6" class="px-6 py-6 text-center text-gray-500 dark:text-gray-400">No weddings created yet.</td>
+                            <th class="px-6 py-4 text-left">Couple</th>
+                            <th class="px-6 py-4 text-left">Date</th>
+                            <th class="px-6 py-4 text-left">RSVPs</th>
+                            <th class="px-6 py-4 text-left">Status</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
                         </tr>
-                    @endif
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+
+                        @forelse ($weddings as $wedding)
+
+                            @php
+                                $isPast = \Carbon\Carbon::parse($wedding->wedding_date)->isPast();
+                            @endphp
+
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+
+                                {{-- Couple --}}
+                                <td class="px-6 py-5">
+                                    <div class="font-semibold text-gray-900 dark:text-white">
+                                        {{ "{$wedding->groom_name} & {$wedding->bride_name}" }}
+                                    </div>
+                                    <div class="text-xs text-gray-500">
+                                        /{{ $wedding->slug }}
+                                    </div>
+                                </td>
+
+                                {{-- Date --}}
+                                <td class="px-6 py-5 text-gray-600 dark:text-gray-300">
+                                    {{ \Carbon\Carbon::parse($wedding->wedding_date)->format('M d, Y') }}
+                                </td>
+
+                                {{-- RSVP --}}
+                                <td class="px-6 py-5">
+                                    <span class="px-3 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                                        {{ $wedding->rsvp_count ?? 0 }} Guests
+                                    </span>
+                                </td>
+
+                                {{-- Status --}}
+                                <td class="px-6 py-5">
+                                    @if($isPast)
+                                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300">
+                                            Completed
+                                        </span>
+                                    @else
+                                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300">
+                                            Upcoming
+                                        </span>
+                                    @endif
+                                </td>
+
+                                {{-- Actions --}}
+                                <td class="px-6 py-5 text-right">
+                                    <div class="flex justify-end gap-3">
+
+                                        <a href="/{{ $wedding->slug }}/weddings/edit"
+                                           class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                                           title="Edit">
+                                            <i class="fa fa-pen text-gray-600 dark:text-gray-300"></i>
+                                        </a>
+
+                                        <a href="/{{ $wedding->slug }}"
+                                           target="_blank"
+                                           class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                                           title="View Website">
+                                            <i class="fa fa-eye text-gray-600 dark:text-gray-300"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            {{-- Empty State --}}
+                            <tr>
+                                <td colspan="5" class="px-6 py-16">
+                                    <div class="flex flex-col items-center text-center">
+
+                                        <div class="bg-pink-100 dark:bg-pink-900/30 text-pink-600 dark:text-pink-300 p-5 rounded-full mb-4">
+                                            <i class="fa fa-heart text-2xl"></i>
+                                        </div>
+
+                                        <h4 class="text-lg font-semibold mb-2">
+                                            No Weddings Yet
+                                        </h4>
+
+                                        <p class="text-gray-500 dark:text-gray-400 max-w-sm mb-6">
+                                            You haven’t created any wedding websites yet. Start by creating your first wedding page.
+                                        </p>
+
+                                        <a href="/user/weddings/create"
+                                           class="bg-black text-white px-6 py-2 rounded-xl hover:bg-yellow-400 hover:text-black transition">
+                                            + Create First Wedding
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+            </div>
+
         </div>
 
     </div>
 </section>
-
 
 @endsection

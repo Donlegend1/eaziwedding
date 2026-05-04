@@ -16,6 +16,8 @@ use App\Http\Controllers\PublicWeddingController;
 use App\Http\Controllers\WeddingPublishController;
 use App\Http\Controllers\PaystackPaymentController;
 use App\Http\Controllers\PaystackWebhookController;
+use App\Http\Controllers\AdminController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -70,4 +72,18 @@ Route::get('/payments/paystack/webhook', [PaystackWebhookController::class, 'han
 
     Route::get('/weddings/not-publish', [WeddingPublishController::class, 'notPublish'])
     ->name('weddings.unpublished');
+
+    Route::prefix('admin')->group(function () {
+        Route::get('/home', [AdminController::class, 'index'])->name('admin.home');
+        Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
+        Route::get('/users/{user}', [AdminController::class, 'singleUser'])->name('admin.users.show');
+        Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('admin.users.edit');
+        Route::get('/users/{user}/delete', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
+        
+        Route::post('/users/{user}/update', [AdminController::class, 'updateUser'])->name('admin.users.update');
+        Route::post('/weddings/{wedding}/update', [AdminController::class, 'updateWedding'])->name('admin.wedding.update');
+        Route::delete('/weddings/{wedding}/delete', [AdminController::class, 'deleteWedding'])->name('admin.wedding.delete');
+    });
     
+
+Route::post('/contact', [App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit');

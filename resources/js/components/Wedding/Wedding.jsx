@@ -15,6 +15,7 @@ import CoupleSection from "../couples/CoupleSection";
 import WeddingFooter from "../couples/WeddingFooter";
 import WeddingTimeline from "../reuse/WeddingTimeline";
 import FloatingWhatsAppButton from "../Button/FloatingWhatsAppButton";
+import { Button, Drawer } from "@mui/material";
 
 const Wedding = () => {
     const [weddingDetails, setWeddingDetails] = useState({});
@@ -69,6 +70,7 @@ const Wedding = () => {
             {/* <EventsTimeline events={weddingEvents} /> */}
             <VenueLocation />
             <FloatingWhatsAppButton />
+
             {/* <WeddingFooter /> */}
         </div>
     );

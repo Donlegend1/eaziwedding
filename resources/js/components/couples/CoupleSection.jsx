@@ -26,6 +26,7 @@ const CoupleSection = () => {
     });
 
     const [hashTag, setHashTag] = useState("#Dave&Jose");
+    const [copied, setCopied] = useState(false);
 
     const [bioDetails, setBiodetials] = useState({});
     const [timelineModal, setTimelineModal] = useState(false);
@@ -77,21 +78,6 @@ const CoupleSection = () => {
 
     const isAdmin = Boolean(window.fromAdmin);
 
-    // const timeline = [
-    //     {
-    //         title: "💌 First Message — March 2021",
-    //         desc: 'A simple "Hi" on Instagram became the start of everything.',
-    //     },
-    //     {
-    //         title: "🎡 First Date — April 2021",
-    //         desc: "We met at Lekki Conservation Centre and walked the canopy hand-in-hand.",
-    //     },
-    //     {
-    //         title: "💍 Proposal — December 2023",
-    //         desc: "Kunle popped the question under the stars in Zanzibar. Joy said yes!",
-    //     },
-    // ];
-
     const handleGetCouplesDetails = async () => {
         try {
             setPageLoading(true);
@@ -140,7 +126,7 @@ const CoupleSection = () => {
                     headers: {
                         "Content-Type": "multipart/form-data",
                     },
-                }
+                },
             );
 
             showMessage("Image uploaded successfully", "success");
@@ -156,7 +142,7 @@ const CoupleSection = () => {
             console.error(error);
             showMessage(
                 error.response?.data?.message ?? "Failed to upload image",
-                "error"
+                "error",
             );
         } finally {
             setLoading(false);
@@ -179,7 +165,7 @@ const CoupleSection = () => {
     // Update a story by index
     const updateStory = (index, updatedStory) => {
         setLoveStories(
-            loveStories.map((s, i) => (i === index ? updatedStory : s))
+            loveStories.map((s, i) => (i === index ? updatedStory : s)),
         );
     };
 
@@ -203,7 +189,7 @@ const CoupleSection = () => {
         } catch (err) {
             showMessage(
                 err.response?.data?.message ?? "Failed to add story",
-                "error"
+                "error",
             );
             console.error(err);
         }
@@ -221,112 +207,184 @@ const CoupleSection = () => {
         } catch (err) {
             showMessage(
                 err.response?.data?.message ?? "Failed to add story",
-                "error"
+                "error",
             );
             console.error(err);
         }
     };
 
-    return (
-        <section className="bg-pink-50 py-16 px-6">
-            <div className="max-w-6xl mx-auto space-y-20">
-                {/* 💑 Bride & Groom Bios */}
-                <div className="bg-white rounded-xl shadow-lg p-8 relative">
-                    <h2 className="text-3xl font-playfair text-pink-700 mb-6 flex items-center">
-                        <i className="fas fa-user-friends mr-3 text-pink-500"></i>{" "}
-                        Meet the Couple{" "}
-                        {isAdmin && <EditButton onClick={openCoupleModal} />}
-                    </h2>
+    const handleCopyHashtag = async () => {
+        if (!bioDetails?.hashtag) return;
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mt-4">
-                        <div>
-                            <img
-                                src={bioDetails.groom_image}
-                                alt={coupleDetails.groom_name}
-                                className="w-full h-80 rounded-lg shadow-md mb-4 object-contain"
-                            />
-                            <h3 className="text-xl font-semibold text-pink-600">
+        try {
+            await navigator.clipboard.writeText(bioDetails.hashtag);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error("Copy failed", err);
+        }
+    };
+    return (
+        <section className="relative py-24 px-6 bg-gradient-to-b from-rose-50 via-white to-rose-50">
+            <div className="max-w-6xl mx-auto space-y-28">
+                <div className="relative text-center">
+                    <div className="mb-16">
+                        <h2 className="font-playfair text-4xl md:text-5xl text-gray-800">
+                            Meet The Couple
+                        </h2>
+                        <div className="mt-4 mx-auto h-px w-24 bg-gradient-to-r from-transparent via-rose-400 to-transparent"></div>
+                        {isAdmin && (
+                            <div className="absolute top-0 right-0">
+                                <EditButton onClick={openCoupleModal} />
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                        {/* Groom */}
+                        <div className="group">
+                            <div className="relative w-72 h-72 mx-auto">
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-rose-200 to-pink-100 blur-xl opacity-50 group-hover:opacity-70 transition"></div>
+                                <img
+                                    src={bioDetails.groom_image}
+                                    alt={coupleDetails.groom_name}
+                                    className="relative w-full h-full rounded-full object-cover shadow-2xl border-4 border-white"
+                                />
+                            </div>
+                            <h3 className="mt-8 text-2xl font-semibold text-gray-800">
                                 {coupleDetails.groom_name}
                             </h3>
-                            <p className="text-gray-700">
+                            <p className="mt-4 text-gray-600 leading-relaxed max-w-md mx-auto">
                                 {bioDetails.groom_bio}
                             </p>
                         </div>
 
-                        <div>
-                            <img
-                                src={bioDetails.bride_image}
-                                alt={coupleDetails.bride_name}
-                                className="w-full h-80 rounded-lg shadow-md mb-4 object-contain"
-                            />
-                            <h3 className="text-xl font-semibold text-pink-600">
+                        {/* Bride */}
+                        <div className="group">
+                            <div className="relative w-72 h-72 mx-auto">
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-rose-200 to-pink-100 blur-xl opacity-50 group-hover:opacity-70 transition"></div>
+                                <img
+                                    src={bioDetails.bride_image}
+                                    alt={coupleDetails.bride_name}
+                                    className="relative w-full h-full rounded-full object-cover shadow-2xl border-4 border-white"
+                                />
+                            </div>
+                            <h3 className="mt-8 text-2xl font-semibold text-gray-800">
                                 {coupleDetails.bride_name}
                             </h3>
-                            <p className="text-gray-700">
+                            <p className="mt-4 text-gray-600 leading-relaxed max-w-md mx-auto">
                                 {bioDetails.bride_bio}
                             </p>
                         </div>
                     </div>
                 </div>
-
-                {/* 🕰️ Love Story Timeline */}
-                <div className="bg-white rounded-xl shadow-lg p-8 relative">
-                    <h2 className="text-3xl font-playfair text-pink-700 mb-6 flex items-center">
-                        <i className="fas fa-heartbeat mr-3 text-pink-500"></i>{" "}
-                        Our Love Story{" "}
-                        {isAdmin && <EditButton onClick={openTimelineModal} />}
-                    </h2>
-
-                    <div className="border-l-4 border-pink-300 pl-6 space-y-6">
-                        {loveStoryList.length > 0 ? (
-                            loveStoryList.map((event, idx) => (
-                                <div key={idx} className="relative">
-                                    <div className="flex items-center justify-between">
-                                        <h4 className="text-lg font-bold text-pink-600">
-                                            {event.title}
-                                        </h4>
-                                        {isAdmin && (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    deleteStory(event.id)
-                                                }
-                                                className="text-red-500 hover:text-red-700"
-                                                title="Remove Story"
-                                            >
-                                                <TrashIcon className="w-5 h-5" />
-                                            </button>
-                                        )}
-                                    </div>
-                                    <p className="text-sm text-gray-500 mb-1">
-                                        {event.date}
-                                    </p>
-                                    <p className="text-gray-700">
-                                        {event.description}
-                                    </p>
-                                </div>
-                            ))
-                        ) : (
-                            <p className="text-gray-500 italic">
-                                No love stories added yet.
-                            </p>
+                <div className="relative">
+                    <div className="text-center mb-16">
+                        <h2 className="font-playfair text-4xl md:text-5xl text-gray-800">
+                            Our Love Story
+                        </h2>
+                        <div className="mt-4 mx-auto h-px w-24 bg-gradient-to-r from-transparent via-rose-400 to-transparent"></div>
+                        {isAdmin && (
+                            <div className="absolute top-0 right-0">
+                                <EditButton onClick={openTimelineModal} />
+                            </div>
                         )}
                     </div>
+
+                    {loveStoryList.length > 0 ? (
+                        <div className="relative border-l-2 border-rose-200 pl-10 space-y-12">
+                            {loveStoryList.map((event, idx) => (
+                                <div key={idx} className="relative group">
+                                    {/* Timeline Dot */}
+                                    <div className="absolute -left-[22px] top-2 w-5 h-5 rounded-full bg-rose-400 border-4 border-white shadow-md"></div>
+
+                                    <div className="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <h4 className="text-xl font-semibold text-gray-800">
+                                                    {event.title}
+                                                </h4>
+                                                <p className="text-sm text-rose-500 mt-1">
+                                                    {event.date}
+                                                </p>
+                                            </div>
+
+                                            {isAdmin && (
+                                                <button
+                                                    onClick={() =>
+                                                        deleteStory(event.id)
+                                                    }
+                                                    className="text-red-400 hover:text-red-600"
+                                                >
+                                                    <TrashIcon className="w-5 h-5" />
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        <p className="mt-4 text-gray-600 leading-relaxed">
+                                            {event.description}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-center text-gray-500 italic">
+                            No love stories added yet.
+                        </p>
+                    )}
                 </div>
 
-                {/* 🔗 Social Media Hashtag */}
-                <div className="bg-white rounded-xl shadow-lg p-8 relative text-center">
-                    <h2 className="text-2xl font-playfair text-pink-700 mb-2">
-                        <i className="fas fa-hashtag text-pink-500 mr-2"></i>{" "}
-                        Join the Celebration Online{" "}
-                        {isAdmin && <EditButton onClick={openHashtagModal} />}
+                <div className="relative text-center bg-white rounded-3xl shadow-xl p-14 border border-rose-100">
+                    {isAdmin && (
+                        <div className="absolute top-6 right-6">
+                            <EditButton onClick={openHashtagModal} />
+                        </div>
+                    )}
+
+                    <h2 className="font-playfair text-3xl md:text-4xl text-gray-800">
+                        Share The Moments
                     </h2>
-                    <p className="text-xl text-pink-600 mt-4">
-                        Use our official hashtag to tag your photos:
+
+                    <p className="mt-4 text-gray-600">
+                        Use our official hashtag when posting your beautiful
+                        memories
                     </p>
-                    <h3 className="text-3xl mt-2 font-bold text-gray-800 tracking-wide">
-                        {bioDetails?.hashtag}
-                    </h3>
+
+                    {/* Copy Container */}
+                    <div className="mt-8 flex items-center justify-center">
+                        <div
+                            onClick={handleCopyHashtag}
+                            className="group cursor-pointer inline-flex items-center gap-4 bg-rose-50 hover:bg-rose-100 transition px-8 py-4 rounded-2xl border border-rose-200 shadow-sm"
+                        >
+                            <span className="text-3xl md:text-4xl font-bold text-rose-500 tracking-widest">
+                                {bioDetails?.hashtag}
+                            </span>
+
+                            {/* Copy Icon */}
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="w-6 h-6 text-rose-400 group-hover:text-rose-600 transition"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={1.8}
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M8 16h8M8 12h8m-6 8h6a2 2 0 002-2V6a2 2 0 00-2-2h-6m-4 4h6a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V10a2 2 0 012-2z"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+
+                    {/* Feedback */}
+                    {copied && (
+                        <p className="mt-4 text-sm text-green-600 font-medium animate-fadeIn">
+                            Copied to clipboard ✓
+                        </p>
+                    )}
                 </div>
             </div>
             {coupleModal && (
@@ -652,13 +710,13 @@ export default CoupleSection;
 
 if (document.getElementById("couple-section")) {
     const Index = ReactDOM.createRoot(
-        document.getElementById("couple-section")
+        document.getElementById("couple-section"),
     );
     Index.render(
         <React.StrictMode>
             <FlashMessageProvider>
                 <CoupleSection />
             </FlashMessageProvider>
-        </React.StrictMode>
+        </React.StrictMode>,
     );
 }

@@ -30,6 +30,7 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.js']) 
     <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body class="bg-white text-black dark:bg-gray-900 dark:text-gray-100">
     <div id="app">
@@ -134,13 +135,6 @@
 
     </div>
 </header>
-
-
-
-
-
-
-
 
     @if(session()->has('success'))
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">

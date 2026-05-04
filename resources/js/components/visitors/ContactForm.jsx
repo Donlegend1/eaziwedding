@@ -1,5 +1,5 @@
 import ReactDOM from "react-dom/client";
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
@@ -8,9 +8,28 @@ const ContactForm = () => {
     subject: '',
     message: '',
     file: null,
+    'g-recaptcha-response': '',
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const recaptchaRef = useRef(null);
+  const siteKey = document.getElementById('contact')?.getAttribute('data-sitekey');
+
+  useEffect(() => {
+    if (window.grecaptcha && siteKey) {
+        window.grecaptcha.render(recaptchaRef.current, {
+            sitekey: siteKey,
+            callback: (token) => {
+                setFormData(prev => ({ ...prev, 'g-recaptcha-response': token }));
+            },
+            'expired-callback': () => {
+                setFormData(prev => ({ ...prev, 'g-recaptcha-response': '' }));
+            }
+        });
+    }
+  }, [siteKey]);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -23,19 +42,48 @@ const ContactForm = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // You can send this formData to your API here
-    console.log(formData);
+    if (!formData['g-recaptcha-response']) {
+        alert('Please complete the reCAPTCHA verification.');
+        return;
+    }
 
-    // Simulate successful submission
-    setSubmitted(true);
+    setLoading(true);
+    setError(null);
 
-    // Reset form (optional)
-    setFormData({
-      name: '',
-      email: '',
-      subject: '',
-      message: '',
-      file: null,
+    const data = new FormData();
+    Object.keys(formData).forEach(key => {
+        data.append(key, formData[key]);
+    });
+
+    fetch('/contact', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
+        },
+        body: data
+    })
+    .then(response => response.json())
+    .then(data => {
+        setLoading(false);
+        if (data.success) {
+            setSubmitted(true);
+            setFormData({
+              name: '',
+              email: '',
+              subject: '',
+              message: '',
+              file: null,
+              'g-recaptcha-response': '',
+            });
+            if (window.grecaptcha) window.grecaptcha.reset();
+        } else {
+            setError(data.message || 'Something went wrong. Please try again.');
+        }
+    })
+    .catch(error => {
+        setLoading(false);
+        setError('Connection error. Please try again later.');
+        console.error(error);
     });
   };
 
@@ -49,6 +97,12 @@ const ContactForm = () => {
         <p className="text-gray-600 dark:text-gray-300 mb-8">
           We'd love to hear from you. Fill out the form below and we'll respond within 24 hours.
         </p>
+
+        {error && (
+            <div className="bg-red-100 text-red-700 rounded-lg p-4 mb-4">
+                ❌ {error}
+            </div>
+        )}
 
         {submitted ? (
           <div className="bg-green-100 text-green-700 rounded-lg p-4">
@@ -119,11 +173,16 @@ const ContactForm = () => {
               />
             </div>
 
+            <div className="flex justify-center py-2">
+                <div ref={recaptchaRef}></div>
+            </div>
+
             <button
               type="submit"
-              className="bg-black text-white rounded-full px-6 py-3 text-sm font-semibold hover:bg-gray-800 transition w-full"
+              disabled={loading}
+              className={`bg-black text-white rounded-full px-6 py-3 text-sm font-semibold hover:bg-gray-800 transition w-full ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              Send Message
+              {loading ? 'Sending...' : 'Send Message'}
             </button>
 
           </form>

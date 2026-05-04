@@ -96,97 +96,95 @@ const WeddingTimeline = ({ coverPhoto }) => {
     }, []);
 
     return (
-        <section
-            className="relative py-16 px-6 text-gray-900"
-            style={{
-                backgroundImage: `url(${coverPhoto})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-            }}
-        >
-            {/* Overlay */}
-            <div className="absolute inset-0 bg-white/80 backdrop-blur-sm"></div>
+   <section className="relative py-24 px-6 bg-gradient-to-b from-rose-50 via-white to-rose-50">
 
-            <div className="relative max-w-xl mx-auto bg-white/70 backdrop-blur rounded-2xl shadow-lg p-6 sm:p-8">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-3xl font-playfair text-pink-700 font-semibold flex items-center">
-                        <i className="fas fa-heart text-pink-500 mr-2 animate-pulse"></i>
-                        Our Special Day
-                    </h2>
+    <div className="max-w-5xl mx-auto">
 
-                    {isAdmin && (
-                        <button
-                            type="button"
-                            className="bg-pink-100 text-pink-700 px-3 py-1.5 text-sm rounded-lg shadow hover:bg-pink-200 transition"
-                            onClick={() => setShowModal(true)}
-                        >
-                            <i className="fas fa-plus mr-1"></i> Add Event
-                        </button>
-                    )}
-                </div>
+        {/* Header */}
+        <div className="text-center mb-16 relative">
+            <h2 className="font-playfair text-4xl md:text-5xl text-gray-800">
+                Our Special Day
+            </h2>
 
-                {/* Divider */}
-                <div className="text-center mb-8">
-                    <span className="text-pink-300 text-xl">
-                        💞 💐 💒 💍 💗
-                    </span>
-                </div>
+            <div className="mt-4 mx-auto h-px w-24 bg-gradient-to-r from-transparent via-rose-400 to-transparent"></div>
 
-                {/* Timeline OR Empty State */}
-                {eventList.length > 0 ? (
-                    <div className="space-y-6 border-l-2 border-pink-300 pl-4">
-                        {eventList.map((activity, index) => (
-                            <div key={index} className="relative group">
-                                <div className="absolute -left-3 top-2 w-2.5 h-2.5 bg-pink-500 rounded-full shadow"></div>
+            {isAdmin && (
+                <button
+                    type="button"
+                    onClick={() => setShowModal(true)}
+                    className="absolute right-0 top-0 bg-rose-500 text-white px-5 py-2 rounded-2xl shadow-md hover:bg-rose-600 transition text-sm"
+                >
+                    + Add Event
+                </button>
+            )}
+        </div>
 
-                                <div className="flex items-start justify-between gap-4">
+        {/* Timeline Container */}
+        <div className="bg-white rounded-3xl shadow-xl p-10 md:p-14">
+
+            {eventList.length > 0 ? (
+                <div className="relative border-l-2 border-rose-200 pl-8 space-y-12">
+
+                    {eventList.map((activity, index) => (
+                        <div key={index} className="relative group">
+
+                            {/* Timeline Dot */}
+                            <div className="absolute -left-[18px] top-2 w-4 h-4 rounded-full bg-rose-400 border-4 border-white shadow"></div>
+
+                            <div className="bg-rose-50/50 hover:bg-rose-100 transition rounded-2xl p-6 shadow-sm">
+
+                                <div className="flex justify-between items-start gap-4">
+
                                     <div>
-                                        <h3 className="text-lg font-semibold text-gray-800 font-playfair">
+                                        <h3 className="text-lg font-semibold text-gray-800">
                                             {activity.time} — {activity.title}
                                         </h3>
-                                        <p className="text-gray-600 italic text-sm">
+
+                                        <p className="mt-2 text-gray-600 text-sm leading-relaxed">
                                             {activity.description}
                                         </p>
                                     </div>
 
                                     {isAdmin && (
                                         <button
-                                            onClick={() =>
-                                                openDeleteModal(activity)
-                                            }
-                                            className="opacity-0 group-hover:opacity-100 transition text-red-600 hover:text-red-700"
+                                            onClick={() => openDeleteModal(activity)}
+                                            className="opacity-0 group-hover:opacity-100 transition text-red-500 hover:text-red-600"
                                             title="Delete event"
                                         >
                                             🗑
                                         </button>
                                     )}
                                 </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-12">
-                        <p className="text-gray-500 italic mb-4">
-                            No events added yet.
-                        </p>
-                        {isAdmin && (
-                            <button
-                                onClick={() => setShowModal(true)}
-                                className="inline-flex items-center gap-2 rounded-lg bg-pink-500 px-4 py-2 text-white text-sm font-medium hover:bg-pink-600 transition"
-                            >
-                                <PlusCircleIcon className="h-5 w-5" />
-                                Add First Event
-                            </button>
-                        )}
-                    </div>
-                )}
 
-                {/* Footer Icons */}
-                <div className="text-center mt-10">
-                    <span className="text-pink-300 text-xl">💖 💌 💕</span>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-            </div>
+            ) : (
+                <div className="text-center py-16">
+
+                    <div className="w-16 h-16 mx-auto mb-6 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center">
+                        💍
+                    </div>
+
+                    <p className="text-gray-500 mb-6">
+                        No events added yet.
+                    </p>
+
+                    {isAdmin && (
+                        <button
+                            onClick={() => setShowModal(true)}
+                            className="inline-flex items-center gap-2 bg-rose-500 text-white px-6 py-2.5 rounded-2xl shadow hover:bg-rose-600 transition"
+                        >
+                            <PlusCircleIcon className="h-5 w-5" />
+                            Add First Event
+                        </button>
+                    )}
+                </div>
+            )}
+
+        </div>
+    </div>
 
             {/* MODALS OUTSIDE CONTENT FLOW */}
             <div className="text-center mt-10">

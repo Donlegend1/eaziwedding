@@ -5,12 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Enums\Roles\UserRoles;
-use App\Models\User;
-use App\Models\Payment;
-use App\Models\Subscription;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Wedding;
 
 
 class HomeController extends Controller
@@ -32,16 +28,14 @@ class HomeController extends Controller
      */
     public function index()
     {
-
-            return view('home');
+        if(auth()->user()->role === UserRoles::ADMIN->value)
+        {
+            return redirect()->route('admin.home');
+        }
+        $weddingCount = Wedding::where('user_id', auth()->id())->count();
+        $thisMonth = Wedding::where('user_id', auth()->id())->whereMonth('created_at', date('m'))->count();
         
-    }
-
-    function profile() {
-        $subscriptions = Subscription::all();
-
-        $transactions = Payment::where('user_id', auth()->user()->id)->get();
-        return view('memberpages.profile', compact('subscriptions', 'transactions'));
+        return view('home', compact('weddingCount', 'thisMonth')); 
     }
 
     public function update(Request $request)
@@ -74,15 +68,4 @@ class HomeController extends Controller
         return redirect('/')->with('success', 'Account deleted.');
     }
 
-     public function support()
-    {
-       return view('memberpages.support');
-    }
-
-    function handleGetStarted() : Returntype {
-        $user = User::find(Auth::user()->id);
-        $user->metadata = ['hide_get_started' => true];
-        $user->save();
-        return redirect()->back();
-    }
 }

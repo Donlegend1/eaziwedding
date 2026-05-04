@@ -33,7 +33,7 @@
 
   </div>
 </section>
-<div id="contact">
+<div id="contact" data-sitekey="{{ config('services.recaptcha.site') }}">
 
 </div>
 
