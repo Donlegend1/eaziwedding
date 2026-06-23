@@ -7,7 +7,7 @@ import { div, p } from "framer-motion/client";
 
 const WeddingCard = ({ wedding }) => {
     const cardRef = useRef();
-    const [theme, setTheme] = useState("classic");
+    const [theme, setTheme] = useState("signature");
 
     // Wait for all images to load before export
     const waitForImages = async (container) => {
@@ -61,31 +61,52 @@ const WeddingCard = ({ wedding }) => {
     const themes = {
         signature: {
             container: "bg-white text-gray-800",
-            bgImage: "/brain/33578839-d933-495d-a4ee-56103ba47c49/wedding_card_floral_bg_1777913285364.png",
+            bgImage: "/images/wedding_card_floral_bg.png",
             isArch: true,
         },
-        classic: {
-            container: "bg-white text-gray-800 border-gray-200",
+        geometric: {
+            container: "bg-[#faf7f2] text-[#4a3b32]",
+            bgImage: "/images/golden_hexagon_floral_bg.png",
+            isHexagon: true,
         },
-        floral: {
-            container: "bg-pink-50 text-pink-800 border-pink-200 relative",
-            bgImage: heartsImg2,
-            bgOpacity: 0.2,
+        magnolia: {
+            container: "bg-black text-white",
+            bgImage: "/images/black_pink_floral_bg.png",
+            isMagnolia: true,
         },
-        elegant: {
-            container: "bg-gray-900 text-white border-gray-700",
+        lily: {
+            container: "bg-[#faf9f6] text-[#4a3b32]",
+            bgImage: "/images/cream_lily_swirl_bg.png",
+            isLily: true,
         },
-        // ... (keeping others simplified for brevity in this tool call)
+        lavender: {
+            container: "bg-[#fcfbf9] text-[#332244]",
+            bgImage: "/images/purple_rose_floral_bg.png",
+            isLavender: true,
+        },
+        vintage: {
+            container: "bg-[#fcfbf9] text-[#4a3b32]",
+            bgImage: "/images/vintage_flower_swirl_bg.png",
+            isVintage: true,
+        },
     };
 
-    const themeConfig = themes[theme] || themes.classic;
+    const activeThemes = wedding?.plan === 'basic'
+        ? {
+            signature: themes.signature,
+            geometric: themes.geometric,
+            magnolia: themes.magnolia,
+          }
+        : themes;
+
+    const themeConfig = activeThemes[theme] || activeThemes.signature;
 
     return (
         <div className="max-w-4xl mx-auto mb-16 space-y-8 px-4">
             {/* Theme Selector */}
             <div className="no-export flex justify-center mb-8">
                 <div className="flex flex-wrap gap-2 justify-center">
-                    {Object.keys(themes).map((t) => (
+                    {Object.keys(activeThemes).map((t) => (
                         <button
                             key={t}
                             onClick={() => setTheme(t)}
@@ -104,15 +125,15 @@ const WeddingCard = ({ wedding }) => {
             {/* Advanced Invitation Card */}
             <div
                 ref={cardRef}
-                className={`relative overflow-hidden rounded-[3rem] shadow-2xl transition-all duration-700 ${themeConfig.container} ${themeConfig.isArch ? 'p-0' : 'p-12 md:p-16'}`}
+                className={`relative overflow-hidden rounded-[3rem] shadow-2xl transition-all duration-700 ${themeConfig.container} ${(themeConfig.isArch || themeConfig.isHexagon || themeConfig.isMagnolia || themeConfig.isLily || themeConfig.isLavender || themeConfig.isVintage) ? 'p-0' : 'p-12 md:p-16'}`}
                 style={{
                     minHeight: "800px",
-                    backgroundImage: themeConfig.isArch ? `url(${themeConfig.bgImage})` : 'none',
+                    backgroundImage: (themeConfig.isArch || themeConfig.isHexagon || themeConfig.isMagnolia || themeConfig.isLily || themeConfig.isLavender || themeConfig.isVintage) ? `url(${themeConfig.bgImage})` : 'none',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                 }}
             >
-                {/* Arch Layout Overlay */}
+                {/* Theme Layouts */}
                 {themeConfig.isArch ? (
                     <div className="h-full w-full flex items-center justify-center p-8 md:p-12">
                         <div className="bg-white/95 backdrop-blur-sm w-full h-full rounded-t-full border-[10px] border-double border-pink-100/50 shadow-inner overflow-hidden flex flex-col items-center pt-20 pb-12 px-8 text-center">
@@ -203,6 +224,278 @@ const WeddingCard = ({ wedding }) => {
                                 <p className="text-[10px] tracking-[0.2em] uppercase text-gray-400 font-semibold mb-2">R.S.V.P</p>
                                 <p className="text-xs text-gray-600 font-mono">08142646341 / 08064192274</p>
                             </div>
+                        </div>
+                    </div>
+                ) : themeConfig.isHexagon ? (
+                    <div className="h-full w-full flex items-center justify-center p-8 md:p-12 min-h-[800px]">
+                        <div className="w-full h-full flex flex-col items-center justify-center text-center px-6 md:px-16 py-20">
+                            
+                            {/* Text: Join us for the wedding of */}
+                            <p className="text-xs uppercase tracking-[0.25em] text-[#8a7565] font-semibold mb-8">
+                                Join us for the wedding of
+                            </p>
+
+                            {/* Couple Names */}
+                            <div className="space-y-4 mb-10">
+                                <h1 className="text-5xl md:text-6xl font-playfair text-[#4a3b32] tracking-wide font-normal italic">
+                                    {wedding?.groom_name || "Sacha"}
+                                </h1>
+                                <div className="text-3xl font-playfair text-[#c5a880] italic font-light">&</div>
+                                <h1 className="text-5xl md:text-6xl font-playfair text-[#4a3b32] tracking-wide font-normal italic">
+                                    {wedding?.bride_name || "Phyllis"}
+                                </h1>
+                            </div>
+
+                            {/* Date Section with lines */}
+                            <div className="flex items-center justify-center gap-4 text-[#4a3b32] my-8 max-w-sm mx-auto">
+                                <div className="flex flex-col items-center">
+                                    <div className="w-16 border-t border-[#8a7565]/40"></div>
+                                    <span className="uppercase text-[11px] tracking-[0.2em] font-semibold py-1.5 font-playfair text-[#8a7565]">
+                                        {wedding?.wedding_date ? new Date(wedding.wedding_date).toLocaleDateString('en-US', { month: 'short' }) : 'NOVEMBER'}
+                                    </span>
+                                    <div className="w-16 border-b border-[#8a7565]/40"></div>
+                                </div>
+                                <span className="text-4xl font-bold font-playfair px-2 text-[#4a3b32] -mt-1">
+                                    {wedding?.wedding_date ? new Date(wedding.wedding_date).getDate() : '14'}
+                                </span>
+                                <div className="flex flex-col items-center">
+                                    <div className="w-16 border-t border-[#8a7565]/40"></div>
+                                    <span className="uppercase text-[11px] tracking-[0.2em] font-semibold py-1.5 font-playfair text-[#8a7565]">
+                                        {wedding?.wedding_date ? new Date(wedding.wedding_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '6:00 PM'}
+                                    </span>
+                                    <div className="w-16 border-b border-[#8a7565]/40"></div>
+                                </div>
+                            </div>
+
+                            {/* Venue */}
+                            <div className="max-w-md mx-auto mb-10">
+                                <p className="text-xs uppercase tracking-[0.15em] text-[#6e5d53] leading-relaxed font-semibold">
+                                    {wedding?.white_venue || "123 ANYWHERE ST., ANY CITY, ST 12345"}
+                                </p>
+                            </div>
+
+                            {/* RSVP */}
+                            <div className="mt-4 pt-6 border-t border-[#8a7565]/20 w-full max-w-xs text-center">
+                                <p className="text-[10px] tracking-[0.2em] uppercase text-[#8a7565] font-semibold mb-2">RSVP TO</p>
+                                <p className="text-xs text-[#4a3b32] font-semibold tracking-wider font-mono">
+                                    {wedding?.rsvp_phone || "08142646341 / 08064192274"}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                ) : themeConfig.isMagnolia ? (
+                    <div className="h-full w-full flex min-h-[800px] text-white">
+                        {/* Left Spacer for Background Art */}
+                        <div className="w-[38%] md:w-[42%] shrink-0"></div>
+
+                        {/* Right Content Area */}
+                        <div className="w-[62%] md:w-[58%] flex flex-col items-center justify-center text-center pr-6 pl-2 md:pr-12 md:pl-4 py-16">
+                            
+                            {/* Families Header */}
+                            <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-gray-300 font-semibold mb-6">
+                                Together with their families
+                            </p>
+
+                            {/* Groom Section */}
+                            <div className="space-y-1 mb-4">
+                                <h1 className="text-3xl md:text-4xl font-playfair font-bold tracking-wider text-white uppercase">
+                                    {wedding?.groom_name || "JOSEPH"}
+                                </h1>
+                                <p className="text-lg md:text-xl font-playfair italic text-[#ffadd2] tracking-wide">
+                                    {wedding?.groom_family ? `The family of ${wedding.groom_family}` : "Stephen Peterson"}
+                                </p>
+                            </div>
+
+                            {/* Separator */}
+                            <div className="flex items-center justify-center gap-2 my-4 w-full">
+                                <span className="text-xs text-[#ffadd2]/50">•••••••••••••••••</span>
+                                <span className="text-sm font-semibold tracking-widest text-[#ffadd2]">AND</span>
+                                <span className="text-xs text-[#ffadd2]/50">•••••••••••••••••</span>
+                            </div>
+
+                            {/* Bride Section */}
+                            <div className="space-y-1 mb-6">
+                                <h1 className="text-3xl md:text-4xl font-playfair font-bold tracking-wider text-white uppercase">
+                                    {wedding?.bride_name || "PAULA"}
+                                </h1>
+                                <p className="text-lg md:text-xl font-playfair italic text-[#ffadd2] tracking-wide">
+                                    {wedding?.bride_family ? `The family of ${wedding.bride_family}` : "Rose Jean"}
+                                </p>
+                            </div>
+
+                            {/* Invite text */}
+                            <p className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-gray-300 font-medium max-w-xs mx-auto mb-8 leading-relaxed">
+                                Invite you to join them at their wedding
+                            </p>
+
+                            {/* Date and Time */}
+                            <div className="space-y-1 mb-8">
+                                <p className="text-lg md:text-xl font-playfair italic text-white">
+                                    {wedding?.wedding_date ? new Date(wedding.wedding_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : "August 10, 2020"}
+                                </p>
+                                <p className="text-md md:text-lg font-playfair italic text-[#ffadd2]/90">
+                                    {wedding?.wedding_date ? new Date(wedding.wedding_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : "at 1:00 pm"}
+                                </p>
+                            </div>
+
+                            {/* Venue Location */}
+                            <div className="space-y-1 mb-8 max-w-xs mx-auto text-gray-200">
+                                <p className="text-md md:text-lg font-playfair italic">
+                                    {wedding?.white_venue || "Crystal Gardens"}
+                                </p>
+                                {!wedding?.white_venue && (
+                                    <>
+                                        <p className="text-xs tracking-wider font-light text-gray-400">123 E Avenue</p>
+                                        <p className="text-xs tracking-wider font-light text-gray-400">Nashville, TN 37027</p>
+                                    </>
+                                )}
+                            </div>
+
+                            {/* Footer */}
+                            <p className="text-sm font-playfair italic text-[#ffadd2] mt-2">
+                                reception to follow
+                            </p>
+                        </div>
+                    </div>
+                ) : themeConfig.isLily ? (
+                    <div className="h-full w-full flex items-center justify-center p-8 md:p-16 min-h-[800px] text-[#4a3b32]">
+                        <div className="w-full h-full flex flex-col items-center justify-center text-center px-6 md:px-12 py-16">
+                            
+                            {/* Invitation Message */}
+                            <p className="text-sm tracking-wide text-[#5c4c3c] max-w-sm mb-10 leading-relaxed">
+                                We warmly invite you to join the wedding ceremony of
+                            </p>
+
+                            {/* Couple Names */}
+                            <div className="space-y-2 mb-12">
+                                <h1 className="text-4xl md:text-5xl font-playfair font-normal tracking-wide text-[#3a2d24]">
+                                    {wedding?.groom_name || "Natasha"}
+                                </h1>
+                                <span className="text-3xl font-playfair text-[#8a7565] italic font-light">&</span>
+                                <h1 className="text-4xl md:text-5xl font-playfair font-normal tracking-wide text-[#3a2d24]">
+                                    {wedding?.bride_name || "Gragory"}
+                                </h1>
+                            </div>
+
+                            {/* Date Section */}
+                            <div className="space-y-2 mb-12 text-[#4a3b32]">
+                                <p className="text-md md:text-lg font-semibold tracking-wide">
+                                    {wedding?.wedding_date ? `On ${new Date(wedding.wedding_date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}` : "On Monday 7th April 2014"}
+                                </p>
+                                <p className="text-sm tracking-wider text-[#7a685a]">
+                                    {wedding?.wedding_date ? `at ${new Date(wedding.wedding_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` : "at 05:00 p.m."}
+                                </p>
+                            </div>
+
+                            {/* Venue Section */}
+                            <div className="space-y-1.5 text-center text-[#4a3b32]">
+                                <span className="block text-xs uppercase tracking-[0.2em] text-[#8a7565] font-bold">Venue</span>
+                                <p className="text-sm font-semibold tracking-wide max-w-xs mx-auto">
+                                    {wedding?.white_venue || "Little Flower Chinese Restaurant, New York, USA"}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                ) : themeConfig.isLavender ? (
+                    <div className="h-full w-full flex items-center justify-center p-8 md:p-16 min-h-[800px] text-[#332244]">
+                        <div className="w-full h-full flex flex-col items-center justify-center text-center px-6 md:px-12 pt-40 pb-16">
+                            
+                            {/* Header */}
+                            <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#5c4c6c] font-semibold mb-6">
+                                Together with their families
+                            </p>
+
+                            {/* Couple Names */}
+                            <div className="space-y-2 mb-8">
+                                <h1 className="text-4xl md:text-5xl font-playfair font-normal italic tracking-wide text-[#231233]">
+                                    {wedding?.groom_name || "Stacey Rogers"}
+                                </h1>
+                                <span className="text-2xl font-playfair text-[#8a65a5] italic font-light">&amp;</span>
+                                <h1 className="text-4xl md:text-5xl font-playfair font-normal italic tracking-wide text-[#231233]">
+                                    {wedding?.bride_name || "Michael Jones"}
+                                </h1>
+                            </div>
+
+                            {/* Request Honor */}
+                            <p className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#5c4c6c] font-medium max-w-xs mx-auto mb-8 leading-relaxed">
+                                Request the honor of your presence at their wedding
+                            </p>
+
+                            {/* Date Section */}
+                            <div className="space-y-2 mb-8 text-[#332244]">
+                                <p className="text-xs uppercase tracking-[0.15em] font-semibold text-[#231233] leading-relaxed">
+                                    {wedding?.wedding_date ? new Date(wedding.wedding_date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase() : "SATURDAY, THE FIRST OF MAY, TWO-THOUSAND TWENTY-ONE"}
+                                </p>
+                                <p className="text-lg font-playfair italic text-[#8a65a5]">
+                                    {wedding?.wedding_date ? `at ${new Date(wedding.wedding_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).toLowerCase()}` : "at three o'clock in the afternoon"}
+                                </p>
+                            </div>
+
+                            {/* Venue Section */}
+                            <div className="space-y-1 text-center text-[#332244] mb-10 max-w-xs mx-auto">
+                                <p className="text-xs uppercase tracking-[0.15em] font-semibold">
+                                    {wedding?.white_venue || "The Ridge, 122 South Street, Nashville, TN 32122"}
+                                </p>
+                            </div>
+
+                            {/* Footer */}
+                            <p className="text-md font-playfair italic text-[#8a65a5]">
+                                reception to follow
+                            </p>
+                        </div>
+                    </div>
+                ) : themeConfig.isVintage ? (
+                    <div className="h-full w-full flex flex-col justify-between p-8 md:p-12 min-h-[800px] text-[#4a3b32]">
+                        {/* Top Section: Slogan on the Left */}
+                        <div className="w-[55%] text-left pt-6 pl-4">
+                            <p className="text-xs md:text-sm font-playfair italic leading-relaxed text-[#7c6655] max-w-[280px]">
+                                {wedding?.slogan || "A friendship that was shared by two has grown into a love so true, In celebration of that love"}
+                            </p>
+                        </div>
+
+                        {/* Middle Section: Couple Names */}
+                        <div className="my-10 text-center select-none">
+                            <h1 className="text-4xl md:text-5xl font-playfair font-normal text-[#5c4738] tracking-wide italic">
+                                {wedding?.groom_name || "Janet Daniels"}
+                            </h1>
+                            <p className="text-xl font-playfair italic text-[#8a7260] my-2">and</p>
+                            <h1 className="text-4xl md:text-5xl font-playfair font-normal text-[#5c4738] tracking-wide italic">
+                                {wedding?.bride_name || "Benjamin Fox"}
+                            </h1>
+                        </div>
+
+                        {/* Bottom Section: Details on the Right */}
+                        <div className="w-[60%] ml-auto text-right pr-4 pb-6 space-y-4">
+                            <p className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-[#7c6655] font-semibold leading-relaxed">
+                                exchange marriage vows<br />
+                                and begin our new life together
+                            </p>
+
+                            <div className="space-y-1 text-[#4a3b32]">
+                                <p className="text-xs md:text-sm uppercase tracking-[0.1em] font-semibold text-[#8a7260]">
+                                    {wedding?.wedding_date ? `on ${new Date(wedding.wedding_date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}` : "on Saturday the twentieth of July"}
+                                </p>
+                                <p className="text-xs md:text-sm tracking-wide">
+                                    {wedding?.wedding_date ? new Date(wedding.wedding_date).toLocaleDateString('en-US', { year: 'numeric' }) : "Two thousand sixteen"}
+                                </p>
+                                <p className="text-xs md:text-sm tracking-wide">
+                                    {wedding?.wedding_date ? `at ${new Date(wedding.wedding_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` : "at seven o'clock in the evening"}
+                                </p>
+                            </div>
+
+                            <div className="text-xs md:text-sm tracking-wide text-[#4a3b32] leading-relaxed">
+                                <p className="font-semibold">{wedding?.white_venue || "Always & Forever Weddings and Receptions"}</p>
+                                {!wedding?.white_venue && (
+                                    <>
+                                        <p>2902 Lake E Drive</p>
+                                        <p>Las Vegas, NV 89117</p>
+                                    </>
+                                )}
+                            </div>
+
+                            <p className="text-sm font-playfair italic text-[#8a7260] pt-2">
+                                Reception to follow
+                            </p>
                         </div>
                     </div>
                 ) : (

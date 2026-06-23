@@ -12,6 +12,7 @@ const pricingPlans = [
       "Personalized wedding page",
       "Event details & RSVP collection",
       "Custom link",
+      "Downloadable invites & event cards(3 templates & formats)",
       "Link expires 3 days after the wedding",
     ],
     buttonLabel: "Choose Basic",
@@ -25,7 +26,7 @@ const pricingPlans = [
     features: [
       "Everything in Basic Plan",
       "Photo gallery backup for 2 months",
-      "Downloadable invites & event cards",
+      "Downloadable invites & event cards(All templates & formats)",
       "Map directions & schedule",
     ],
     buttonLabel: "Choose Premium",

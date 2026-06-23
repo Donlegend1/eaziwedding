@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Wedding;
+use App\Enums\payment\PaymentStatus;
 use App\Models\Subscription;
 
 class AdminController extends Controller
@@ -15,7 +16,7 @@ class AdminController extends Controller
         $totalUsers = User::count();
         $totalWeddings = Wedding::count();
         $publishedWeddings = Wedding::where('is_published', true)->count();
-        $totalPayments = Wedding::where('payment_status', 'success')->count();
+        $totalPayments = Wedding::where('payment_status', PaymentStatus::SUCCESS->value)->count();
         $totalRevenue = $totalPayments * 5000;
         
         $recentWeddings = Wedding::with('user')->latest()->take(5)->get();
@@ -73,10 +74,7 @@ class AdminController extends Controller
 
         $weddings = Wedding::with('user')
             ->when($search, function ($query, $search) {
-                $query->where('bride_name', 'like', "%{$search}%")
-                      ->orWhere('groom_name', 'like', "%{$search}%")
-                      ->orWhere('wedding_name', 'like', "%{$search}%")
-                      ->orWhere('state', 'like', "%{$search}%");
+                $query->whereAny(['bride_name', 'groom_name', 'wedding_name', 'state'], 'like', "%{$search}%");
             })
             ->latest()
             ->paginate(10);
@@ -145,20 +143,18 @@ class AdminController extends Controller
         $search = $request->input('search');
 
         $payments = Wedding::with('user')
-            ->where('payment_status', 'success')
+            ->where('payment_status', PaymentStatus::SUCCESS->value)
             ->when($search, function ($query, $search) {
-                $query->where('bride_name', 'like', "%{$search}%")
-                      ->orWhere('groom_name', 'like', "%{$search}%")
-                      ->orWhere('wedding_name', 'like', "%{$search}%");
+                $query->whereAny(['bride_name', 'groom_name', 'wedding_name', 'state'], 'like', "%{$search}%");
             })
             ->latest()
             ->paginate(10);
 
         $payments->appends(['search' => $search]);
 
-        $totalRevenue = Wedding::where('payment_status', 'success')->count() * 5000;
-        $pendingRevenue = Wedding::where('payment_status', 'pending')->count() * 5000;
-        $totalTransactions = Wedding::where('payment_status', 'success')->count();
+        $totalRevenue = Wedding::where('payment_status', PaymentStatus::SUCCESS->value)->count() * 5000;
+        $pendingRevenue = Wedding::where('payment_status', PaymentStatus::PENDING->value)->count() * 5000;
+        $totalTransactions = Wedding::where('payment_status', PaymentStatus::SUCCESS->value)->count();
 
         return view('admin.payments.index', compact('payments', 'totalRevenue', 'pendingRevenue', 'totalTransactions'));
     }

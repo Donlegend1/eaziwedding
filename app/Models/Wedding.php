@@ -28,7 +28,8 @@ class Wedding extends Model
         'cover_photo',
         'invitation_message',
         'slogan',
-        'is_published'
+        'is_published',
+        'plan'
         // Add other fields as necessary
     ];
 

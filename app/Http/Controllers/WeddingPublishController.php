@@ -21,7 +21,8 @@ class WeddingPublishController extends Controller
             return back()->with('success', 'Wedding published successfully.');
         }
 
-        $authorizationUrl = $paystack->initialize($wedding);
+        $plan = $request->input('plan', 'basic');
+        $authorizationUrl = $paystack->initialize($wedding, $plan);
 
         return redirect($authorizationUrl);
     }

@@ -26,6 +26,7 @@ class PaystackWebhookController extends Controller
 
             if ($paymentData['status'] && $paymentData['data']['status'] === 'success') {
                 $weddingId = $paymentData['data']['metadata']['wedding_id'] ?? null;
+                $plan = $paymentData['data']['metadata']['plan'] ?? 'basic';
 
                 if (!$weddingId) {
                     throw new \Exception('Wedding ID not found in payment metadata.');
@@ -38,6 +39,7 @@ class PaystackWebhookController extends Controller
                 }
 
                 $wedding->payment_status = PaymentStatus::SUCCESS->value;
+                $wedding->plan = $plan;
                 $wedding->save();
 
                 return redirect()->route('weddings.edit', $wedding->slug)

@@ -65,10 +65,14 @@ const Wedding = () => {
             <WeddingBanner wedding={weddingDetails} />
             <WeddingCountdown weddingDate={weddingDate} />
             <CoupleSection />
-            <WeddingTimeline coverPhoto={weddingDetails?.cover_photo} />
-            <Gallery />
+            {weddingDetails?.plan === "premium" && (
+                <>
+                    <WeddingTimeline coverPhoto={weddingDetails?.cover_photo} />
+                    <Gallery />
+                </>
+            )}
             <WeddingCard wedding={weddingDetails} />
-            <VenueLocation />
+            {weddingDetails?.plan === "premium" && <VenueLocation />}
             <RSVP weddingId={weddingDetails?.id} weddingSlug={lastSegment} />
             <FloatingWhatsAppButton />
             <WeddingFooter wedding={weddingDetails} />
