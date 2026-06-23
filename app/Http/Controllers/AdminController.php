@@ -11,11 +11,16 @@ class AdminController extends Controller
 {
     public function index()
     {
-        $users = User::with('weddings')->paginate(10);
+        $users = User::with('weddings')->latest()->paginate(10);
         $totalUsers = User::count();
         $totalWeddings = Wedding::count();
+        $publishedWeddings = Wedding::where('is_published', true)->count();
         $totalPayments = Wedding::where('payment_status', 'success')->count();
-        return view('admin.home', compact('users', 'totalUsers', 'totalWeddings', 'totalPayments'));
+        $totalRevenue = $totalPayments * 5000;
+        
+        $recentWeddings = Wedding::with('user')->latest()->take(5)->get();
+        
+        return view('admin.home', compact('users', 'totalUsers', 'totalWeddings', 'publishedWeddings', 'totalPayments', 'totalRevenue', 'recentWeddings'));
     }
 
     public function users(Request $request)
@@ -62,6 +67,53 @@ class AdminController extends Controller
         return redirect()->back()->with('success', 'User updated successfully');
     }
 
+    public function weddings(Request $request)
+    {
+        $search = $request->input('search');
+
+        $weddings = Wedding::with('user')
+            ->when($search, function ($query, $search) {
+                $query->where('bride_name', 'like', "%{$search}%")
+                      ->orWhere('groom_name', 'like', "%{$search}%")
+                      ->orWhere('wedding_name', 'like', "%{$search}%")
+                      ->orWhere('state', 'like', "%{$search}%");
+            })
+            ->latest()
+            ->paginate(10);
+
+        $weddings->appends(['search' => $search]);
+        
+        $totalWeddings = Wedding::count();
+        $publishedCount = Wedding::where('is_published', true)->count();
+        $unpublishedCount = Wedding::where('is_published', false)->count();
+
+        return view('admin.weddings.index', compact('weddings', 'totalWeddings', 'publishedCount', 'unpublishedCount'));
+    }
+
+    public function singleWedding(Wedding $wedding)
+    {
+        $wedding->load(['user', 'events', 'gallery', 'weddingColor', 'coupleDetails']);
+        return view('admin.weddings.show', compact('wedding'));
+    }
+
+    public function updateWeddingDetails(Request $request, Wedding $wedding)
+    {
+        $request->validate([
+            'bride_name' => 'required|string|max:255',
+            'groom_name' => 'required|string|max:255',
+            'wedding_date' => 'required|date',
+            'state' => 'required|string',
+            'is_published' => 'required|boolean',
+            'white_venue' => 'nullable|string|max:255',
+            'trad_venue' => 'nullable|string|max:255',
+            'slogan' => 'nullable|string|max:255',
+        ]);
+
+        $wedding->update($request->all());
+
+        return redirect()->back()->with('success', 'Wedding details updated successfully');
+    }
+
     public function updateWedding(Request $request, Wedding $wedding)
     {
         $request->validate([
@@ -86,5 +138,28 @@ class AdminController extends Controller
         $user->weddings()->delete();
         $user->delete();
         return redirect()->route('admin.users')->with('success', 'User and associated weddings deleted successfully');
+    }
+
+    public function payments(Request $request)
+    {
+        $search = $request->input('search');
+
+        $payments = Wedding::with('user')
+            ->where('payment_status', 'success')
+            ->when($search, function ($query, $search) {
+                $query->where('bride_name', 'like', "%{$search}%")
+                      ->orWhere('groom_name', 'like', "%{$search}%")
+                      ->orWhere('wedding_name', 'like', "%{$search}%");
+            })
+            ->latest()
+            ->paginate(10);
+
+        $payments->appends(['search' => $search]);
+
+        $totalRevenue = Wedding::where('payment_status', 'success')->count() * 5000;
+        $pendingRevenue = Wedding::where('payment_status', 'pending')->count() * 5000;
+        $totalTransactions = Wedding::where('payment_status', 'success')->count();
+
+        return view('admin.payments.index', compact('payments', 'totalRevenue', 'pendingRevenue', 'totalTransactions'));
     }
 }

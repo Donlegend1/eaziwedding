@@ -80,6 +80,11 @@ Route::get('/payments/paystack/webhook', [PaystackWebhookController::class, 'han
         Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('admin.users.edit');
         Route::get('/users/{user}/delete', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
         
+        Route::get('/weddings', [AdminController::class, 'weddings'])->name('admin.weddings');
+        Route::get('/weddings/{wedding}', [AdminController::class, 'singleWedding'])->name('admin.weddings.show');
+        Route::post('/weddings/{wedding}/update-details', [AdminController::class, 'updateWeddingDetails'])->name('admin.weddings.update_details');
+        Route::get('/payments', [AdminController::class, 'payments'])->name('admin.payments');
+
         Route::post('/users/{user}/update', [AdminController::class, 'updateUser'])->name('admin.users.update');
         Route::post('/weddings/{wedding}/update', [AdminController::class, 'updateWedding'])->name('admin.wedding.update');
         Route::delete('/weddings/{wedding}/delete', [AdminController::class, 'deleteWedding'])->name('admin.wedding.delete');

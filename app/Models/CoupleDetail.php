@@ -18,7 +18,7 @@ class CoupleDetail extends Model
         'groom_bio',
         'groom_image',
         'love_story',
-        'hashtage',
+        'hashtag',
     ];
 
     protected $casts = [

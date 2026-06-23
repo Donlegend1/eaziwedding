@@ -1,9 +1,19 @@
 import React, { useState } from "react";
 
-const WeddingFooter = () => {
+const WeddingFooter = ({ wedding }) => {
   const [editFooter, setEditFooter] = useState(false);
-  const [coupleNames, setCoupleNames] = useState("Joy & Kunle");
-  const [weddingDate, setWeddingDate] = useState("March 15, 2025");
+  
+  const coupleNames = (wedding?.groom_name && wedding?.bride_name) 
+    ? `${wedding.groom_name} & ${wedding.bride_name}`
+    : "Joy & Kunle";
+    
+  const weddingDate = wedding?.wedding_date 
+    ? new Date(wedding.wedding_date).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+      })
+    : "March 15, 2025";
   const [branding, setBranding] = useState("Built with ❤️ by Eaziwedding");
 
   const currentUrl = window.location.href;

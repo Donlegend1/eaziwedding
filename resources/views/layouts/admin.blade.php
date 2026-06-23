@@ -27,27 +27,37 @@
     <div class="mb-10">
       <a href="/home" class="text-2xl font-bold"><img src="/logo/logo.png" alt="KingsleyKhord logo"></a>
     </div>
-    <nav class="space-y-4">
-      <a href="/home" class="flex items-center border border-gray-600 gap-3 p-2 rounded-lg hover:bg-gray-200">
-        <i class="fa fa-home"></i>
-        <span>Dashboard</span>
+    <nav class="space-y-2">
+      <a href="{{ route('admin.home') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.home') ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5' }}">
+        <i class="fa fa-chart-line w-5 text-center"></i>
+        <span class="font-medium">Dashboard</span>
       </a>
-      <a href="/admin/users" class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200 hover:text-black">
-        <i class="fa fa-user"></i>
-        <span>Users</span>
+      <a href="{{ route('admin.users') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.users*') ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5' }}">
+        <i class="fa fa-users w-5 text-center"></i>
+        <span class="font-medium">Users</span>
+      </a>
+      <a href="{{ route('admin.weddings') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.weddings*') ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5' }}">
+        <i class="fa fa-heart w-5 text-center"></i>
+        <span class="font-medium">Weddings</span>
+      </a>
+      <a href="{{ route('admin.payments') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.payments*') ? 'bg-white/10 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5' }}">
+        <i class="fa fa-credit-card w-5 text-center"></i>
+        <span class="font-medium">Payments</span>
       </a>
    
-      <a href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200">
-        <i class="fa fa-cog"></i>
-        <span>Settings</span>
-      </a>
-       <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button class="flex items-center gap-3 p-2 rounded-lg hover:bg-yellow-400 hover:text-black" type="submit" >
-           <i class="fa fa-sign-out-alt"></i> {{ __('Logout') }}
-        </button>
-    </form>
-     
+      <div class="pt-4 mt-4 border-t border-white/5">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+          <i class="fa fa-cog w-5 text-center"></i>
+          <span class="font-medium">Settings</span>
+        </a>
+         <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-400 hover:text-red-400 hover:bg-red-400/5 transition-all mt-1" type="submit" >
+             <i class="fa fa-sign-out-alt w-5 text-center"></i> 
+             <span class="font-medium">{{ __('Logout') }}</span>
+          </button>
+        </form>
+      </div>
     </nav>
   </aside>
 

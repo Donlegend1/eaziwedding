@@ -12,6 +12,7 @@ import WeddingCard from "../couples/WeddingCard";
 import EventsTimeline from "../couples/EventsTimeline";
 import VenueLocation from "../couples/VenueLocation";
 import CoupleSection from "../couples/CoupleSection";
+import RSVP from "../couples/RSVP";
 import WeddingFooter from "../couples/WeddingFooter";
 import WeddingTimeline from "../reuse/WeddingTimeline";
 import FloatingWhatsAppButton from "../Button/FloatingWhatsAppButton";
@@ -60,18 +61,17 @@ const Wedding = () => {
   ];
 
     return (
-        <div>
-            <WeddingBanner wedding={weddingDetails}/>
+        <div className="wedding-page-container">
+            <WeddingBanner wedding={weddingDetails} />
             <WeddingCountdown weddingDate={weddingDate} />
             <CoupleSection />
-            <Gallery images={images} />
+            <WeddingTimeline coverPhoto={weddingDetails?.cover_photo} />
+            <Gallery />
             <WeddingCard wedding={weddingDetails} />
-            <WeddingTimeline />
-            {/* <EventsTimeline events={weddingEvents} /> */}
             <VenueLocation />
+            <RSVP weddingId={weddingDetails?.id} weddingSlug={lastSegment} />
             <FloatingWhatsAppButton />
-
-            {/* <WeddingFooter /> */}
+            <WeddingFooter wedding={weddingDetails} />
         </div>
     );
 };

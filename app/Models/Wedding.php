@@ -32,6 +32,11 @@ class Wedding extends Model
         // Add other fields as necessary
     ];
 
+    protected $casts = [
+        'wedding_date' => 'date',
+        'trad_date' => 'date',
+    ];
+
     public function getRouteKeyName()
     {
         return 'slug';
@@ -44,7 +49,7 @@ class Wedding extends Model
 
     public function events(): HasMany
     {
-        return $this->hasMany(EventSchedule::class)->withDefault();
+        return $this->hasMany(EventSchedule::class);
     }
 
     public function gallery(): HasMany
