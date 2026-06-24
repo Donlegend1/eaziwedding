@@ -59,6 +59,8 @@ Route::middleware(['verified'])->group(function () {
 
 });
 
+Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+
 Route::get('/{wedding:slug}', [PublicWeddingController::class, 'showWedding']);
 
 Route::post('/weddings/{wedding}/publish', [WeddingPublishController::class, 'publish'])
@@ -92,3 +94,5 @@ Route::get('/payments/paystack/webhook', [PaystackWebhookController::class, 'han
     
 
 Route::post('/contact', [App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit');
+
+

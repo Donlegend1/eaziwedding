@@ -1,5 +1,9 @@
 @extends("layouts.app")
 
+@section('title', 'About Us - EaziWedding')
+@section('meta_description', 'Learn about our mission to simplify wedding planning. EaziWedding helps couples build beautiful, personalized wedding websites, manage digital RSVPs, and share stories stress-free.')
+@section('meta_keywords', 'about EaziWedding, wedding website platform, digital wedding planner, simple wedding planning, our story')
+
 @section("content")
 <section class="relative bg-cover bg-center min-h-[80vh] flex items-center justify-center text-center px-6" style="background-image: url('/images/flowers.jpg');">
   <div class="absolute inset-0 bg-black/40"></div>

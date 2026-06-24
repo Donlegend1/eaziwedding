@@ -1,5 +1,9 @@
 @extends("layouts.app")
 
+@section('title', 'Contact Us - EaziWedding')
+@section('meta_description', 'Have questions about EaziWedding? Get in touch with our team for support, feature requests, or inquiries about our wedding planning tools.')
+@section('meta_keywords', 'EaziWedding contact, customer support, wedding website support, help')
+
 @section("content")
 
 <section class="py-20 px-6 bg-white dark:bg-gray-900 text-center">

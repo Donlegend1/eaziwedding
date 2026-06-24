@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="KingsleyKhord is a platform that connects you with the best service providers in your area. Whether you're looking for a plumber, electrician, or any other service, we've got you covered.">
-    <meta name="keywords" content="KingsleyKhord, service providers, local services, find services, connect with service providers">
-    <meta name="author" content="LengendOSA Consultants">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#FFD736">
+    <meta name="description" content="Manage your EaziWedding website, RSVPs, guest list, registry, and wedding details from your couple dashboard.">
+    <meta name="keywords" content="EaziWedding, wedding dashboard, manage wedding, guest list manager">
+    <meta name="author" content="EaziWedding Team">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#E11D48">
     <meta name="google-site-verification" content="your-google-site-verification-code" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">

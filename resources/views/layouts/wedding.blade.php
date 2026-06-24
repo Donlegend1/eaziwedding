@@ -5,18 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="KingsleyKhord is a platform that connects you with the best service providers in your area. Whether you're looking for a plumber, electrician, or any other service, we've got you covered.">
-    <meta name="keywords" content="KingsleyKhord, service providers, local services, find services, connect with service providers">
-    <meta name="author" content="LengendOSA Consultants">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#FFD736">
+    <meta name="description" content="@yield('meta_description', 'EaziWedding is a platform that lets couples design a beautiful, personalized wedding website, share details, and collect RSVPs.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'wedding, wedding website, RSVP, guest list, couple page')">
+    <meta name="author" content="EaziWedding">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow')">
+    <meta name="theme-color" content="#E11D48">
     <meta name="google-site-verification" content="your-google-site-verification-code" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
    
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>@yield('title', 'Wedding Website - Powered by EaziWedding')</title>
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="@yield('canonical_url', request()->url())">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request()->url() }}">
+    <meta property="og:title" content="@yield('title', 'Wedding Website - Powered by EaziWedding')">
+    <meta property="og:description" content="@yield('meta_description', 'EaziWedding is a platform that lets couples design a beautiful, personalized wedding website, share details, and collect RSVPs.')">
+    <meta property="og:image" content="@yield('og_image', asset('images/default-banner.webp'))">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request()->url() }}">
+    <meta property="twitter:title" content="@yield('title', 'Wedding Website - Powered by EaziWedding')">
+    <meta property="twitter:description" content="@yield('meta_description', 'EaziWedding is a platform that lets couples design a beautiful, personalized wedding website, share details, and collect RSVPs.')">
+    <meta property="twitter:image" content="@yield('og_image', asset('images/default-banner.webp'))">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />

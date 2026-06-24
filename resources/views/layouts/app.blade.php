@@ -5,18 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="KingsleyKhord is a platform that connects you with the best service providers in your area. Whether you're looking for a plumber, electrician, or any other service, we've got you covered.">
-    <meta name="keywords" content="KingsleyKhord, service providers, local services, find services, connect with service providers">
-    <meta name="author" content="LengendOSA Consultants">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#FFD736">
+    <meta name="description" content="@yield('meta_description', 'EaziWedding is the easiest way to design a beautiful, personalized wedding website, create digital & downloadable invites, collect RSVPs, and manage your guest list online—all in one place.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'wedding website builder, digital wedding invitations, online RSVP manager, wedding registry, wedding planning tools, couple website')">
+    <meta name="author" content="EaziWedding Team">
+    <meta name="robots" content="@yield('meta_robots', 'index, follow')">
+    <meta name="theme-color" content="#E11D48">
     <meta name="google-site-verification" content="your-google-site-verification-code" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
    
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>@yield('title', 'EaziWedding - Create Your Perfect Wedding Website & Digital Invitations')</title>
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="@yield('canonical_url', request()->url())">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request()->url() }}">
+    <meta property="og:title" content="@yield('title', 'EaziWedding - Create Your Perfect Wedding Website & Digital Invitations')">
+    <meta property="og:description" content="@yield('meta_description', 'EaziWedding is the easiest way to design a beautiful, personalized wedding website, create digital & downloadable invites, collect RSVPs, and manage your guest list online—all in one place.')">
+    <meta property="og:image" content="@yield('og_image', asset('images/default-banner.webp'))">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request()->url() }}">
+    <meta property="twitter:title" content="@yield('title', 'EaziWedding - Create Your Perfect Wedding Website & Digital Invitations')">
+    <meta property="twitter:description" content="@yield('meta_description', 'EaziWedding is the easiest way to design a beautiful, personalized wedding website, create digital & downloadable invites, collect RSVPs, and manage your guest list online—all in one place.')">
+    <meta property="twitter:image" content="@yield('og_image', asset('images/default-banner.webp'))">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -39,7 +56,7 @@
         <!-- Logo -->
         <div class="flex items-center flex-shrink-0">
             <a href="/" class="text-2xl font-bold">
-                <img src="/logo/logoblack2.png" alt="KingsleyKhord logo" class="h-12 w-auto">
+                <img src="/logo/logoblack2.png" alt="EaziWedding logo" class="h-12 w-auto">
             </a>
         </div>
 
@@ -171,10 +188,10 @@
                 <div class="space-y-3 text-center">
                 <h4 class="font-semibold uppercase tracking-wide text-gray-400">Connect</h4>
                 <div class="flex justify-center space-x-6 text-2xl">
-                    <a href="https://instagram.com" target="_blank" class="hover:text-rose-400">
+                    <a href="https://instagram.com/legendosaconsultants" target="_blank" class="hover:text-rose-400">
                     <i class="fab fa-instagram"></i>
                     </a>
-                    <a href="https://wa.me/234XXXXXXXXXX" target="_blank" class="hover:text-rose-400">
+                    <a href="https://wa.me/2348147122184" target="_blank" class="hover:text-rose-400">
                     <i class="fab fa-whatsapp"></i>
                     </a>
                 </div>
