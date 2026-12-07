@@ -1,61 +1,69 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Wedding;
+use App\Services\Payments\CompletePaymentService;
 use App\Services\Payments\PaystackVerifyService;
 use Illuminate\Http\Request;
-use App\Enums\payment\PaymentStatus;
 use Illuminate\Support\Facades\Log;
 
 class PaystackWebhookController extends Controller
 {
-    public function handle(Request $request, PaystackVerifyService $verify)
+    public function callback(Request $request, PaystackVerifyService $verify, CompletePaymentService $complete)
     {
         try {
             $reference = $request->query('reference');
 
             if (!$reference) {
-                return redirect()->back()->with('error', 'Payment reference not found.');
+                return redirect('/home')->with('error', 'Payment reference not found.');
             }
 
             $paymentData = $verify->verify($reference);
 
-            if (!isset($paymentData['status'], $paymentData['data'])) {
-                throw new \Exception('Invalid response from Paystack.');
+            if (!($paymentData['status'] ?? false) || ($paymentData['data']['status'] ?? null) !== 'success') {
+                return redirect('/home')->with('error', 'Payment verification failed.');
             }
 
-            if ($paymentData['status'] && $paymentData['data']['status'] === 'success') {
-                $weddingId = $paymentData['data']['metadata']['wedding_id'] ?? null;
-                $plan = $paymentData['data']['metadata']['plan'] ?? 'basic';
+            $wedding = $complete->complete($paymentData['data']);
 
-                if (!$weddingId) {
-                    throw new \Exception('Wedding ID not found in payment metadata.');
-                }
-
-                $wedding = Wedding::find($weddingId);
-
-                if (!$wedding) {
-                    throw new \Exception("Wedding with ID {$weddingId} not found.");
-                }
-
-                $wedding->payment_status = PaymentStatus::SUCCESS->value;
-                $wedding->plan = $plan;
-                $wedding->save();
-
-                return redirect()->route('weddings.edit', $wedding->slug)
-                    ->with('success', 'Payment completed successfully!');
-            }
-
-            return redirect()->back()->with('error', 'Payment verification failed.');
-
+            return redirect()->route('weddings.edit', $wedding->slug)
+                ->with('success', 'Payment completed successfully!');
         } catch (\Exception $e) {
-
-            Log::error('Paystack callback error: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
+            Log::error('Paystack callback error: '.$e->getMessage(), [
                 'request' => $request->all(),
             ]);
 
-            return redirect()->back()->with('error', 'An error occurred: ' . $e->getMessage());
+            return redirect('/home')->with('error', 'We could not confirm this payment. Please contact support.');
         }
+    }
+
+    public function webhook(Request $request, CompletePaymentService $complete)
+    {
+        $secret = config('services.paystack.secret');
+        $signature = $request->header('x-paystack-signature');
+        $computed = hash_hmac('sha512', $request->getContent(), (string) $secret);
+
+        if (!$signature || !hash_equals($computed, $signature)) {
+            return response()->json(['message' => 'Invalid signature.'], 401);
+        }
+
+        $payload = $request->all();
+
+        if (($payload['event'] ?? null) !== 'charge.success') {
+            return response()->json(['message' => 'Ignored'], 200);
+        }
+
+        try {
+            $complete->complete($payload['data'] ?? []);
+        } catch (\Exception $e) {
+            Log::error('Paystack webhook error: '.$e->getMessage(), [
+                'payload' => $payload,
+            ]);
+
+            return response()->json(['message' => 'Unable to process webhook.'], 422);
+        }
+
+        return response()->json(['message' => 'Webhook processed.'], 200);
     }
 }

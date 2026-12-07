@@ -63,9 +63,8 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'owns.wedding' => \App\Http\Middleware\VerifyWeddingOwner::class,
+        'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        'wedding.visible' => \App\Http\Middleware\EnsureWeddingVisible::class,
     ];
-
-    protected $routeMiddleware = [
-    'check.payment' => \App\Http\Middleware\CheckPaymentStatus::class,
-];
 }

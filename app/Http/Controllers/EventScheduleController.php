@@ -16,9 +16,11 @@ class EventScheduleController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Wedding $wedding)
     {
-        return view('couplespages.event-schedule.index');
+        $events = $wedding->events()->orderBy('time')->get();
+
+        return view('couplespages.event-schedule.index', compact('wedding', 'events'));
     }
 
     /**
@@ -67,6 +69,12 @@ class EventScheduleController extends Controller
      */
     public function destroy(EventSchedule $eventSchedule, DeleteEventService $service)
     {
+        if (!$eventSchedule->wedding || $eventSchedule->wedding->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Unauthorized action. You do not own this event schedule.'
+            ], 403);
+        }
+
         $service->handle($eventSchedule);
 
         return response()->json([

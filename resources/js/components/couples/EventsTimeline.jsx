@@ -1,4 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import ReactDOM from "react-dom/client";
+import axios from "axios";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 
@@ -7,7 +9,14 @@ import heartsBg from "../../Assets/hearts.png";
 import floralBg from "../../Assets/floral.webp";
 import elegantBg from "../../Assets/hearts2.webp";
 
-const EventsTimeline = ({ events, coverPhoto }) => {
+const normalizeEvents = (list = []) =>
+    list.map((event) => ({
+        title: event.title,
+        time: event.time,
+        desc: event.desc || event.description || "",
+    }));
+
+const EventsTimeline = ({ events, coverPhoto, wedding }) => {
     const timelineRef = useRef();
     const [theme, setTheme] = useState("classic");
     const [showEventModal, setShowEventModal] = useState(false);
@@ -16,18 +25,36 @@ const EventsTimeline = ({ events, coverPhoto }) => {
         time: "",
         desc: "",
     });
-    const [localEvents, setLocalEvents] = useState(events || []);
+    const [localEvents, setLocalEvents] = useState(normalizeEvents(events || window.weddingEvents || []));
+    const isStudio = Boolean(window.fromAdmin);
+
+    useEffect(() => {
+        setLocalEvents(normalizeEvents(events || window.weddingEvents || []));
+    }, [events]);
 
     const handleEventInputChange = (e) => {
         const { name, value } = e.target;
         setEventForm((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleAddEvent = (e) => {
+    const handleAddEvent = async (e) => {
         e.preventDefault();
-        setLocalEvents((prev) => [...prev, eventForm]);
-        setEventForm({ title: "", time: "", desc: "" });
-        setShowEventModal(false);
+        try {
+            if (isStudio && window.weddingSlug) {
+                const response = await axios.post(`/api/wedding/event/${window.weddingSlug}`, {
+                    title: eventForm.title,
+                    time: eventForm.time,
+                    description: eventForm.desc || eventForm.title,
+                });
+                setLocalEvents((prev) => [...prev, ...normalizeEvents([response.data.data || response.data])]);
+            } else {
+                setLocalEvents((prev) => [...prev, eventForm]);
+            }
+            setEventForm({ title: "", time: "", desc: "" });
+            setShowEventModal(false);
+        } catch (error) {
+            console.error("Could not save event", error);
+        }
     };
 
     // Export as Image
@@ -95,17 +122,23 @@ const EventsTimeline = ({ events, coverPhoto }) => {
         },
     };
 
+    const plan = wedding?.plan || window.weddingPlan || "basic";
+    const themeKeys = plan === "premium"
+        ? Object.keys(themes)
+        : ["classic", "floral", "hearts"];
+
     return (
         <section className="relative py-16 px-6">
-            {/* Add Event Button */}
-            {/* <div className="flex justify-end mb-4">
+            {isStudio && (
+            <div className="flex justify-end mb-4">
                 <button
                     className="bg-blue-500 text-white px-3 py-1 rounded shadow hover:bg-blue-600"
                     onClick={() => setShowEventModal(true)}
                 >
                     Add Event
                 </button>
-            </div> */}
+            </div>
+            )}
 
             {/* Event Modal */}
             {showEventModal && (
@@ -174,7 +207,7 @@ const EventsTimeline = ({ events, coverPhoto }) => {
                     onChange={(e) => setTheme(e.target.value)}
                     className="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-400 transition bg-white shadow-sm"
                 >
-                    {Object.keys(themes).map((t) => (
+                    {themeKeys.map((t) => (
                         <option key={t} value={t}>
                             {t.charAt(0).toUpperCase() + t.slice(1)}
                         </option>
@@ -205,7 +238,10 @@ const EventsTimeline = ({ events, coverPhoto }) => {
 
                 {/* Events Timeline */}
                 <div className="space-y-6 border-l-2 border-pink-300 pl-4">
-                    {localEvents.map((event, index) => (
+                    {localEvents.length === 0 ? (
+                        <p className="text-sm text-gray-500">No events yet. Add them from the wedding editor.</p>
+                    ) : (
+                        localEvents.map((event, index) => (
                         <div key={index} className="relative">
                             <div className="absolute -left-3 top-2 w-2.5 h-2.5 bg-pink-500 rounded-full shadow"></div>
                             <div>
@@ -217,7 +253,8 @@ const EventsTimeline = ({ events, coverPhoto }) => {
                                 </p>
                             </div>
                         </div>
-                    ))}
+                        ))
+                    )}
                 </div>
 
                 {/* Footer Decorations */}
@@ -246,3 +283,15 @@ const EventsTimeline = ({ events, coverPhoto }) => {
 };
 
 export default EventsTimeline;
+
+if (document.getElementById("event-card-studio")) {
+    ReactDOM.createRoot(document.getElementById("event-card-studio")).render(
+        <React.StrictMode>
+            <EventsTimeline
+                events={window.weddingEvents || []}
+                coverPhoto={window.weddingCoverPhoto}
+                wedding={{ plan: window.weddingPlan || "basic" }}
+            />
+        </React.StrictMode>
+    );
+}

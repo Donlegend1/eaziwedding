@@ -3,9 +3,13 @@ import { MessageCircle } from "lucide-react";
 import ReactDOM from "react-dom/client";
 
 const FloatingWhatsAppButton = ({
-    phone = "2348147122184", // international format, no +
+    phone,
     message = "Hello, I’d like to ask about the wedding",
 }) => {
+    if (!phone) {
+        return null;
+    }
+
     const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
         message
     )}`;
@@ -28,7 +32,10 @@ const FloatingWhatsAppButton = ({
 
 export default FloatingWhatsAppButton;
 
-if (document.getElementById("whats-app")) {
-    const Index = ReactDOM.createRoot(document.getElementById("whats-app"));
-    Index.render(<FloatingWhatsAppButton />);
+const mount = document.getElementById("whats-app");
+if (mount?.getAttribute("data-phone")) {
+    const Index = ReactDOM.createRoot(mount);
+    Index.render(
+        <FloatingWhatsAppButton phone={mount.getAttribute("data-phone")} />
+    );
 }

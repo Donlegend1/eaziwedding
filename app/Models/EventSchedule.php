@@ -16,4 +16,9 @@ class EventSchedule extends Model
         'time',
         'created_by' 
     ];
+
+    public function wedding()
+    {
+        return $this->belongsTo(Wedding::class);
+    }
 }

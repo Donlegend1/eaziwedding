@@ -11,7 +11,7 @@
         <div>
             <h1 class="text-2xl font-bold">Welcome back, {{ auth()->user()->name }} 👋</h1>
             <p class="text-gray-500 dark:text-gray-400">
-                You are managing <span class="font-semibold">{{ $weddingCount ?? 5 }}</span> wedding websites.
+                You are managing <span class="font-semibold">{{ $weddingCount }}</span> wedding websites.
             </p>
         </div>
 
@@ -42,7 +42,7 @@
             <div class="flex justify-between items-center">
                 <div>
                     <p class="text-sm text-gray-500">This Month</p>
-                    <p class="text-3xl font-bold mt-2">{{ $thisMonth ?? 2 }}</p>
+                    <p class="text-3xl font-bold mt-2">{{ $thisMonth }}</p>
                 </div>
                 <div class="bg-blue-100 text-blue-600 p-3 rounded-xl">
                     <i class="fa fa-calendar-day"></i>
@@ -54,8 +54,8 @@
         <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow hover:shadow-lg transition">
             <div class="flex justify-between items-center">
                 <div>
-                    <p class="text-sm text-gray-500">Pending RSVPs</p>
-                    <p class="text-3xl font-bold mt-2">{{ $pendingRsvps ?? 0 }}</p>
+                    <p class="text-sm text-gray-500">RSVPs received</p>
+                    <p class="text-3xl font-bold mt-2">{{ $rsvpCount ?? 0 }}</p>
                 </div>
                 <div class="bg-yellow-100 text-yellow-600 p-3 rounded-xl">
                     <i class="fa fa-envelope"></i>
@@ -85,14 +85,14 @@
 
         <div class="space-y-4">
 
-            @forelse($recentWeddings ?? [] as $wedding)
+            @forelse($recentWeddings as $wedding)
                 <div class="flex justify-between items-center p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition">
                     <div>
-                        <p class="font-semibold">{{ $wedding->title }}</p>
-                        <p class="text-sm text-gray-500">{{ $wedding->event_date }}</p>
+                        <p class="font-semibold">{{ $wedding->groom_name }} & {{ $wedding->bride_name }}</p>
+                        <p class="text-sm text-gray-500">{{ \Carbon\Carbon::parse($wedding->wedding_date)->format('M d, Y') }}</p>
                     </div>
 
-                    <a href="{{ route('weddings.show', $wedding->slug) }}"
+                    <a href="{{ route('weddings.edit', $wedding->slug) }}"
                     class="text-sm bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition">
                         Manage
                     </a>

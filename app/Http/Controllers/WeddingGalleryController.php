@@ -35,6 +35,12 @@ class WeddingGalleryController extends Controller
 
     public function destroy(Gallery $gallery, DeleteWeddingGalleryService $service)
     {
+        if (!$gallery->wedding || $gallery->wedding->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Unauthorized action. You do not own this gallery image.'
+            ], 403);
+        }
+
         try {
             $service->handle($gallery);
 

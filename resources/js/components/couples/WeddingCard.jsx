@@ -1,13 +1,26 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import ReactDOM from "react-dom/client";
+import axios from "axios";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
-import heartsImg from "../../Assets/hearts.png";
-import heartsImg2 from "../../Assets/hearts2.webp";
-import { div, p } from "framer-motion/client";
+import {
+    FlashMessageProvider,
+    useFlashMessage,
+} from "../Alert/FlashMessageContext";
 
-const WeddingCard = ({ wedding }) => {
+const WeddingCard = ({ wedding, studio = false }) => {
     const cardRef = useRef();
-    const [theme, setTheme] = useState("signature");
+    const savedTheme = wedding?.wedding_card?.theme || wedding?.weddingCard?.theme;
+    const [theme, setTheme] = useState(savedTheme || "signature");
+    const [saving, setSaving] = useState(false);
+    const [shareNote, setShareNote] = useState("");
+    const { showMessage } = useFlashMessage();
+
+    useEffect(() => {
+        if (savedTheme) {
+            setTheme(savedTheme);
+        }
+    }, [savedTheme]);
 
     // Wait for all images to load before export
     const waitForImages = async (container) => {
@@ -55,6 +68,33 @@ const WeddingCard = ({ wedding }) => {
         const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
         pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
         pdf.save("wedding-card.pdf");
+    };
+
+    const saveTheme = async () => {
+        if (!wedding?.slug) return;
+        setSaving(true);
+        try {
+            await axios.post(`/api/weddings/${wedding.slug}/card`, {
+                theme,
+                invitation_text: wedding.invitation_message || "",
+            });
+            showMessage("Wedding card saved.", "success");
+        } catch (error) {
+            showMessage(error.response?.data?.message || "Could not save this card.", "error");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const copyShareLink = async () => {
+        const url = window.publicWeddingUrl || `${window.location.origin}/${wedding?.slug || ""}`;
+        try {
+            await navigator.clipboard.writeText(url);
+            setShareNote("Link copied");
+            showMessage("Share link copied.", "success");
+        } catch (error) {
+            setShareNote(url);
+        }
     };
 
     // Theme configurations
@@ -518,7 +558,24 @@ const WeddingCard = ({ wedding }) => {
             </div>
 
             {/* Export Buttons */}
-            <div className="no-export flex justify-center gap-4">
+            <div className="no-export flex flex-wrap justify-center gap-4">
+                {studio && (
+                    <>
+                        <button
+                            onClick={saveTheme}
+                            disabled={saving}
+                            className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-indigo-600 text-white shadow-xl hover:bg-indigo-700 transition disabled:opacity-70"
+                        >
+                            {saving ? "Saving..." : "Save theme"}
+                        </button>
+                        <button
+                            onClick={copyShareLink}
+                            className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 transition"
+                        >
+                            Copy share link
+                        </button>
+                    </>
+                )}
                 <button
                     onClick={saveAsImage}
                     className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-gray-900 text-white shadow-xl hover:bg-gray-800 transition transform hover:-translate-y-1"
@@ -535,8 +592,35 @@ const WeddingCard = ({ wedding }) => {
                     <span>Save as PDF</span>
                 </button>
             </div>
+            {shareNote && <p className="no-export text-center text-sm text-gray-500">{shareNote}</p>}
         </div>
     );
 };
 
+const StudioRoot = () => {
+    const [wedding, setWedding] = useState(null);
+    const slug = window.weddingSlug || window.location.pathname.split("/").filter(Boolean)[0];
+
+    useEffect(() => {
+        if (!slug) return;
+        axios.get(`/api/wedding/${slug}`).then((response) => setWedding(response.data));
+    }, [slug]);
+
+    if (!wedding) {
+        return <p className="text-center text-gray-500 py-10">Loading card studio...</p>;
+    }
+
+    return <WeddingCard wedding={wedding} studio />;
+};
+
 export default WeddingCard;
+
+if (document.getElementById("wedding-card-studio")) {
+    ReactDOM.createRoot(document.getElementById("wedding-card-studio")).render(
+        <React.StrictMode>
+            <FlashMessageProvider>
+                <StudioRoot />
+            </FlashMessageProvider>
+        </React.StrictMode>
+    );
+}

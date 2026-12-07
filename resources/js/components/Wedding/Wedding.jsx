@@ -39,9 +39,10 @@ const Wedding = () => {
             const data = await response.json();
             console.log("Fetched wedding data:", data);
             setWeddingDetails(data);
-            setWeddingColors(data.weddingColor || {});
+            setWeddingColors(data.weddingColor || data.wedding_color || {});
             setWeddingGallery(data.gallery || {});
             setWeddingDate(data.wedding_date || "2025-09-18T15:00:00");
+            setWeddingEvents(data.events || []);
         } catch (error) {
             console.error("Error fetching wedding data:", error);
         }
@@ -71,10 +72,17 @@ const Wedding = () => {
                     <Gallery />
                 </>
             )}
+            <EventsTimeline
+                events={weddingEvents}
+                coverPhoto={weddingDetails?.cover_photo}
+                wedding={weddingDetails}
+            />
             <WeddingCard wedding={weddingDetails} />
             {weddingDetails?.plan === "premium" && <VenueLocation />}
             <RSVP weddingId={weddingDetails?.id} weddingSlug={lastSegment} />
-            <FloatingWhatsAppButton />
+            {weddingDetails?.whatsapp_phone ? (
+                <FloatingWhatsAppButton phone={weddingDetails.whatsapp_phone} />
+            ) : null}
             <WeddingFooter wedding={weddingDetails} />
         </div>
     );

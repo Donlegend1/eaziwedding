@@ -7,38 +7,24 @@
             
             <!-- Title + Status -->
             <div class="space-y-2">
-                @php
-                $parts = explode('-', $wedding->slug);
-
-                // Extract date (last 3 parts)
-                $dateString = implode('-', array_slice($parts, -3));
-                $date = \Carbon\Carbon::createFromFormat('Y-m-d', $dateString);
-
-                // Extract names (everything before date)
-                $nameParts = array_slice($parts, 0, -3);
-                $names = collect($nameParts)
-                    ->map(fn ($part) => $part === 'and' ? 'and' : ucfirst($part))
-                    ->implode(' ');
-            @endphp
-
             <h2 class="text-2xl font-semibold text-gray-900">
-                {{ $names }}
+                {{ $wedding->groom_name }} &amp; {{ $wedding->bride_name }}
             </h2>
 
             <p class="text-sm text-gray-500 font-playfair">
-                {{ $date->format('F jS Y') }}
+                {{ $wedding->wedding_date?->format('F jS Y') }}
             </p>
 
                 <div class="flex items-center gap-3">
                     <!-- Payment Badge -->
                     <span
                         class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full
-                        {{ $wedding->payment_status === 'paid'
+                        {{ $wedding->isPaid()
                             ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
                             : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' }}"
                     >
                         <span class="h-1.5 w-1.5 rounded-full
-                            {{ $wedding->payment_status === 'paid'
+                            {{ $wedding->isPaid()
                                 ? 'bg-emerald-500'
                                 : 'bg-amber-500' }}">
                         </span>
@@ -56,7 +42,7 @@
             <div class="flex items-center gap-3">
                 <form method="POST" action="{{ route('weddings.publish', $wedding->slug) }}" class="flex items-center gap-3">
                     @csrf
-                    @if($wedding->payment_status === 'success' || $wedding->payment_status === 'paid')
+                    @if($wedding->isPaid())
                         <span class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200 uppercase">
                             Plan: {{ $wedding->plan ?? 'basic' }}
                         </span>
@@ -87,9 +73,42 @@
     </div>
 
     {{-- Additional editable wedding sections go here --}}
+    <div class="max-w-5xl mx-auto px-6 pb-4 flex flex-wrap gap-3">
+        <a href="{{ url('/'.$wedding->slug.'/rsvp-manager') }}" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:bg-gray-50">RSVPs</a>
+        <a href="{{ url('/'.$wedding->slug.'/wedding-card') }}" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:bg-gray-50">Wedding card</a>
+        <a href="{{ url('/'.$wedding->slug.'/event-schedule') }}" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:bg-gray-50">Event card</a>
+        <a href="{{ url('/'.$wedding->slug.'/wedding/preview') }}" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:bg-gray-50">Preview</a>
+        <button type="button" onclick="navigator.clipboard.writeText(@json(url('/'.$wedding->slug)))" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-medium hover:bg-gray-50">Copy public link</button>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-6 pb-8">
+        <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6">
+            <h3 class="text-sm font-semibold text-gray-800 mb-4">Page settings</h3>
+            @if(session('success'))
+                <p class="mb-4 text-sm text-emerald-700">{{ session('success') }}</p>
+            @endif
+            <form method="POST" action="{{ route('weddings.settings', $wedding->slug) }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @csrf
+                <div>
+                    <label for="whatsapp_phone" class="block text-sm font-medium text-gray-700">Couple WhatsApp</label>
+                    <input type="text" name="whatsapp_phone" id="whatsapp_phone" value="{{ old('whatsapp_phone', $wedding->whatsapp_phone) }}" class="mt-1 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" placeholder="2348012345678">
+                </div>
+                <div>
+                    <label for="slug" class="block text-sm font-medium text-gray-700">Public URL</label>
+                    <input type="text" name="slug" id="slug" value="{{ old('slug', $wedding->slug) }}" class="mt-1 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" {{ $wedding->is_published ? 'readonly' : '' }}>
+                    @if($wedding->is_published)
+                        <p class="text-xs text-gray-400 mt-1">The URL is locked after publish so guest links keep working.</p>
+                    @endif
+                </div>
+                <div class="md:col-span-2">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-800">Save settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </section>
 
-@if(($wedding->payment_status === 'success' || $wedding->payment_status === 'paid') && $wedding->plan !== 'premium')
+@if($wedding->isPaid() && $wedding->plan !== 'premium')
     <!-- Premium Upgrade Callouts on Edit Page -->
     <div class="max-w-5xl mx-auto px-6 py-4">
         <div class="bg-gradient-to-r from-indigo-900 to-indigo-700 text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
@@ -143,7 +162,7 @@
         {{-- Display Mode --}}
         <div class="space-y-4">
             <h2 class="text-2xl font-semibold font-playfair text-pink-700">
-                {{ $coupleDetails->hashtag }}
+                {{ $coupleDetails->hashtag ?? "Not set" }}
             </h2>
 
             {{-- Format wedding date --}}

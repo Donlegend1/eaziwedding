@@ -42,7 +42,7 @@ const ContactForm = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData['g-recaptcha-response']) {
+    if (siteKey && !formData['g-recaptcha-response']) {
         alert('Please complete the reCAPTCHA verification.');
         return;
     }

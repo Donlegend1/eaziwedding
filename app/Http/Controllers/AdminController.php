@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Enums\payment\PaymentStatus;
+use App\Models\Payment;
 use App\Models\User;
 use App\Models\Wedding;
-use App\Enums\payment\PaymentStatus;
-use App\Models\Subscription;
+use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
@@ -16,8 +16,8 @@ class AdminController extends Controller
         $totalUsers = User::count();
         $totalWeddings = Wedding::count();
         $publishedWeddings = Wedding::where('is_published', true)->count();
-        $totalPayments = Wedding::where('payment_status', PaymentStatus::SUCCESS->value)->count();
-        $totalRevenue = $totalPayments * 5000;
+        $totalPayments = \App\Models\Payment::where('status', PaymentStatus::SUCCESS->value)->count();
+        $totalRevenue = (int) \App\Models\Payment::where('status', PaymentStatus::SUCCESS->value)->sum('amount');
         
         $recentWeddings = Wedding::with('user')->latest()->take(5)->get();
         
@@ -107,7 +107,18 @@ class AdminController extends Controller
             'slogan' => 'nullable|string|max:255',
         ]);
 
-        $wedding->update($request->all());
+        $validated = $request->only([
+            'bride_name',
+            'groom_name',
+            'wedding_date',
+            'white_venue',
+            'trad_venue',
+            'slogan',
+        ]);
+
+        $wedding->fill($validated);
+        $wedding->is_published = (bool) $request->boolean('is_published');
+        $wedding->save();
 
         return redirect()->back()->with('success', 'Wedding details updated successfully');
     }
@@ -133,6 +144,10 @@ class AdminController extends Controller
 
     public function deleteUser(User $user)
     {
+        if ($user->id === auth()->id()) {
+            return redirect()->back()->with('error', 'You cannot delete your own account.');
+        }
+
         $user->weddings()->delete();
         $user->delete();
         return redirect()->route('admin.users')->with('success', 'User and associated weddings deleted successfully');
@@ -142,19 +157,21 @@ class AdminController extends Controller
     {
         $search = $request->input('search');
 
-        $payments = Wedding::with('user')
-            ->where('payment_status', PaymentStatus::SUCCESS->value)
+        $payments = Payment::with(['user', 'wedding'])
             ->when($search, function ($query, $search) {
-                $query->whereAny(['bride_name', 'groom_name', 'wedding_name', 'state'], 'like', "%{$search}%");
+                $query->whereHas('wedding', function ($weddingQuery) use ($search) {
+                    $weddingQuery->where('bride_name', 'like', "%{$search}%")
+                        ->orWhere('groom_name', 'like', "%{$search}%");
+                });
             })
             ->latest()
             ->paginate(10);
 
         $payments->appends(['search' => $search]);
 
-        $totalRevenue = Wedding::where('payment_status', PaymentStatus::SUCCESS->value)->count() * 5000;
-        $pendingRevenue = Wedding::where('payment_status', PaymentStatus::PENDING->value)->count() * 5000;
-        $totalTransactions = Wedding::where('payment_status', PaymentStatus::SUCCESS->value)->count();
+        $totalRevenue = (int) Payment::where('status', PaymentStatus::SUCCESS->value)->sum('amount');
+        $pendingRevenue = (int) Payment::where('status', PaymentStatus::PENDING->value)->sum('amount');
+        $totalTransactions = Payment::where('status', PaymentStatus::SUCCESS->value)->count();
 
         return view('admin.payments.index', compact('payments', 'totalRevenue', 'pendingRevenue', 'totalTransactions'));
     }

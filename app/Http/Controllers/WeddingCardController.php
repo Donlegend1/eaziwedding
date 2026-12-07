@@ -2,65 +2,33 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\WeddingCard;
 use App\Http\Requests\StoreWeddingCardRequest;
-use App\Http\Requests\UpdateWeddingCardRequest;
+use App\Models\Wedding;
+use App\Models\WeddingCard;
+use Illuminate\Http\JsonResponse;
 
 class WeddingCardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Wedding $wedding)
     {
-        return view('couplespages.wedding-card.index');
+        $wedding->load('weddingCard');
+
+        return view('couplespages.wedding-card.index', compact('wedding'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(StoreWeddingCardRequest $request, Wedding $wedding): JsonResponse
     {
-        //
-    }
+        $card = WeddingCard::updateOrCreate(
+            ['wedding_id' => $wedding->id],
+            [
+                'theme' => $request->validated('theme'),
+                'invitation_text' => $request->validated('invitation_text'),
+            ]
+        );
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreWeddingCardRequest $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(WeddingCard $weddingCard)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(WeddingCard $weddingCard)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateWeddingCardRequest $request, WeddingCard $weddingCard)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(WeddingCard $weddingCard)
-    {
-        //
+        return response()->json([
+            'message' => 'Wedding card saved.',
+            'data' => $card,
+        ]);
     }
 }

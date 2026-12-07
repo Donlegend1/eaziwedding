@@ -136,7 +136,7 @@
                 <div class="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                     @forelse($wedding->gallery as $image)
                         <div class="relative group aspect-square rounded-xl overflow-hidden bg-gray-100 border border-gray-100">
-                            <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $image->name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <img src="{{ $image->image_url }}" alt="{{ $image->name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                             <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                                 <button class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-gray-900 transition-colors">
                                     <i class="fa fa-eye text-xs"></i>

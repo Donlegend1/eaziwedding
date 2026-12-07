@@ -11,7 +11,23 @@ class Gallery extends Model
 
     protected $fillable = [
         'wedding_id',
+        'name',
         'image_path',
-        'category'
+        'category',
+        'caption',
     ];
+
+    protected $appends = [
+        'image_url',
+    ];
+
+    public function wedding()
+    {
+        return $this->belongsTo(Wedding::class);
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return Wedding::publicFileUrl($this->image_path);
+    }
 }

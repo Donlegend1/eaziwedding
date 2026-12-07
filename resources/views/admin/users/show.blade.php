@@ -267,10 +267,14 @@
                 class="flex-1 px-4 py-2.5 text-sm font-medium border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-colors">
                 Cancel
             </button>
-            <a href="/admin/users/{{ $user->id }}/delete"
-                class="flex-1 px-4 py-2.5 text-sm font-medium bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors text-center">
-                Delete
-            </a>
+            <form method="POST" action="{{ route('admin.users.delete', $user) }}" class="flex-1">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                    class="w-full px-4 py-2.5 text-sm font-medium bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors">
+                    Delete
+                </button>
+            </form>
         </div>
     </div>
 </div>

@@ -33,6 +33,7 @@ class StoreWeddingGalleryService
 
       return Gallery::create([
           'wedding_id' => $wedding->id,
+          'name' => $filename,
           'image_path' => $relativePath,
           'category' => $category,
       ]);

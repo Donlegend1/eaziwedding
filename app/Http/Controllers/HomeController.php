@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Rsvp;
+use App\Models\Wedding;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Enums\Roles\UserRoles;
 use Illuminate\Support\Facades\Hash;
-use App\Models\Wedding;
 
 
 class HomeController extends Controller
@@ -28,14 +28,18 @@ class HomeController extends Controller
      */
     public function index()
     {
-        if(auth()->user()->role === UserRoles::ADMIN->value)
-        {
+        if (auth()->user()->isAdmin()) {
             return redirect()->route('admin.home');
         }
-        $weddingCount = Wedding::where('user_id', auth()->id())->count();
-        $thisMonth = Wedding::where('user_id', auth()->id())->whereMonth('created_at', date('m'))->count();
-        
-        return view('home', compact('weddingCount', 'thisMonth')); 
+        $weddingQuery = Wedding::where('user_id', auth()->id());
+        $weddingCount = (clone $weddingQuery)->count();
+        $thisMonth = (clone $weddingQuery)->whereMonth('created_at', date('m'))->count();
+        $recentWeddings = (clone $weddingQuery)->latest()->take(5)->get();
+        $rsvpCount = Rsvp::whereHas('wedding', function ($query) {
+            $query->where('user_id', auth()->id());
+        })->count();
+
+        return view('home', compact('weddingCount', 'thisMonth', 'recentWeddings', 'rsvpCount')); 
     }
 
     public function update(Request $request)

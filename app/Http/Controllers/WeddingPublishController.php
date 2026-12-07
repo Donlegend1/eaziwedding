@@ -5,7 +5,6 @@ use App\Models\Wedding;
 use App\Services\Payments\PaystackInitializeService;
 use App\Services\Weddings\WeddingPublishService;
 use Illuminate\Http\Request;
-use App\Enums\payment\PaymentStatus;
 
 class WeddingPublishController extends Controller
 {
@@ -15,14 +14,22 @@ class WeddingPublishController extends Controller
         PaystackInitializeService $paystack,
         WeddingPublishService $publisher
     ) {
-        if ($wedding->payment_status === PaymentStatus::SUCCESS->value && !$wedding->is_published) {
+        if ($wedding->isPaid() && !$wedding->is_published) {
             $publisher->publish($wedding);
 
             return back()->with('success', 'Wedding published successfully.');
         }
 
         $plan = $request->input('plan', 'basic');
-        $authorizationUrl = $paystack->initialize($wedding, $plan);
+        if (!in_array($plan, ['basic', 'premium'], true)) {
+            $plan = 'basic';
+        }
+
+        try {
+            $authorizationUrl = $paystack->initialize($wedding, $plan);
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect($authorizationUrl);
     }

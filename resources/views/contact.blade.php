@@ -19,12 +19,12 @@
 
     <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
 
-      <a href="mailto:support@yourweddingsite.com" 
+      <a href="mailto:{{ config('mail.from.address') }}" 
          class="inline-block bg-black text-white rounded-full px-6 py-3 text-sm font-semibold hover:bg-gray-800 transition">
         📧 Email Us
       </a>
 
-      <a href="https://wa.me/234XXXXXXXXXX" target="_blank"
+      <a href="https://wa.me/2348147122184" target="_blank"
          class="inline-block bg-green-500 text-white rounded-full px-6 py-3 text-sm font-semibold hover:bg-green-600 transition">
         💬 Chat on WhatsApp
       </a>

@@ -23,7 +23,6 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
     <script src="https://js.paystack.co/v2/inline.js" ></script>
     <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
 
@@ -75,18 +74,6 @@
                 Weddings
             </a>
 
-            <a href="#"
-               class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-                <i class="fa fa-users"></i>
-                Guests
-            </a>
-
-            <a href="#"
-               class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-                <i class="fa fa-chart-line"></i>
-                Analytics
-            </a>
-
         </nav>
 
         <div class="p-4 border-t dark:border-gray-800">
@@ -134,7 +121,6 @@
         </header>
 
         <main class="flex-grow">
-            <div id="whats-app"></div>
             @yield('content')
         </main>
 

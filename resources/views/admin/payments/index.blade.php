@@ -22,7 +22,7 @@
             <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 opacity-50"></div>
             <p class="text-xs font-medium text-gray-400 uppercase tracking-widest mb-2">Total Revenue</p>
             <p class="text-4xl font-light text-emerald-600">₦{{ number_format($totalRevenue) }}</p>
-            <p class="text-xs text-gray-400 mt-2">From {{ $totalTransactions }} successful weddings</p>
+            <p class="text-xs text-gray-400 mt-2">From {{ $totalTransactions }} successful payments</p>
         </div>
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <p class="text-xs font-medium text-gray-400 uppercase tracking-widest mb-2">Pending Revenue</p>
@@ -56,7 +56,7 @@
                 />
             </form>
             <p class="text-xs text-gray-400 shrink-0">
-                Showing {{ $payments->firstItem() }}–{{ $payments->lastItem() }} of {{ $payments->total() }} transactions
+                Showing {{ $payments->firstItem() ?? 0 }}–{{ $payments->lastItem() ?? 0 }} of {{ $payments->total() }} transactions
             </p>
         </div>
 
@@ -73,33 +73,41 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50 text-sm">
-                    @foreach ($payments as $payment)
+                    @forelse ($payments as $payment)
                         <tr class="hover:bg-gray-50/50 transition-colors">
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="font-mono text-gray-500">TRX-{{ str_pad($payment->id, 6, '0', STR_PAD_LEFT) }}</span>
+                                <span class="font-mono text-gray-500">{{ $payment->reference }}</span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <a href="{{ route('admin.weddings.show', $payment->slug) }}" class="font-medium text-gray-900 hover:text-pink-600 transition-colors">
-                                    {{ $payment->bride_name }} & {{ $payment->groom_name }}
-                                </a>
+                                @if($payment->wedding)
+                                    <a href="{{ route('admin.weddings.show', $payment->wedding->slug) }}" class="font-medium text-gray-900 hover:text-pink-600 transition-colors">
+                                        {{ $payment->wedding->bride_name }} & {{ $payment->wedding->groom_name }}
+                                    </a>
+                                @else
+                                    <span class="text-gray-400">Removed</span>
+                                @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-gray-500">
-                                {{ $payment->user->name }}
+                                {{ $payment->user->name ?? '—' }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap font-semibold text-gray-900">
-                                ₦5,000
+                                ₦{{ number_format($payment->amount) }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-600 text-xs font-medium px-3 py-1 rounded-full">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                    Success
+                                <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full
+                                    {{ $payment->status === 'success' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600' }}">
+                                    {{ ucfirst($payment->status) }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-gray-500">
-                                {{ $payment->updated_at->format('M j, Y H:i') }}
+                                {{ ($payment->paid_at ?? $payment->updated_at)->format('M j, Y H:i') }}
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-sm text-gray-400">No payments yet.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

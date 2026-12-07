@@ -14,9 +14,10 @@
   "operatingSystem": "All",
   "applicationCategory": "BusinessApplication",
   "offers": {
-    "@type": "Offer",
-    "price": "0.00",
-    "priceCurrency": "USD"
+    "@type": "AggregateOffer",
+    "lowPrice": "10000",
+    "highPrice": "15000",
+    "priceCurrency": "NGN"
   },
   "description": "EaziWedding helps couples create personalized wedding websites, design digital and downloadable invitations, collect RSVPs, and manage guest lists effortlessly.",
   "publisher": {

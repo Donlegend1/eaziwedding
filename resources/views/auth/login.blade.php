@@ -74,9 +74,9 @@
         </div>
 
         <!-- reCAPTCHA -->
-        <div class="flex justify-center py-2">
+        {{-- <div class="flex justify-center py-2">
           <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site') }}"></div>
-        </div>
+        </div> --}}
 
         <!-- Login Button -->
         <button type="submit" class="w-full bg-black hover:bg-[#a7923e] text-white font-semibold py-3 rounded-lg shadow transition">

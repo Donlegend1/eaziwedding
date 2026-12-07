@@ -77,7 +77,7 @@
                                 {{-- RSVP --}}
                                 <td class="px-6 py-5">
                                     <span class="px-3 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
-                                        {{ $wedding->rsvp_count ?? 0 }} Guests
+                                        {{ $wedding->rsvps_count ?? 0 }} Guests
                                     </span>
                                 </td>
 
@@ -104,12 +104,38 @@
                                             <i class="fa fa-pen text-gray-600 dark:text-gray-300"></i>
                                         </a>
 
+                                        <a href="{{ url('/'.$wedding->slug.'/rsvp-manager') }}"
+                                           class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                                           title="RSVPs">
+                                            <i class="fa fa-envelope text-gray-600 dark:text-gray-300"></i>
+                                        </a>
+
+                                        <a href="{{ url('/'.$wedding->slug.'/wedding-card') }}"
+                                           class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                                           title="Wedding card">
+                                            <i class="fa fa-id-card text-gray-600 dark:text-gray-300"></i>
+                                        </a>
+
+                                        <a href="{{ url('/'.$wedding->slug.'/event-schedule') }}"
+                                           class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                                           title="Event card">
+                                            <i class="fa fa-calendar text-gray-600 dark:text-gray-300"></i>
+                                        </a>
+
                                         <a href="/{{ $wedding->slug }}"
                                            target="_blank"
                                            class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition"
                                            title="View Website">
                                             <i class="fa fa-eye text-gray-600 dark:text-gray-300"></i>
                                         </a>
+
+                                        <form method="POST" action="{{ route('weddings.destroy', $wedding->slug) }}" onsubmit="return confirm('Delete this wedding page? This cannot be undone.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-2 rounded-lg hover:bg-red-50 transition" title="Delete">
+                                                <i class="fa fa-trash text-red-500"></i>
+                                            </button>
+                                        </form>
 
                                     </div>
                                 </td>

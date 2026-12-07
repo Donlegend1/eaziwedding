@@ -24,19 +24,13 @@ const RSVP = ({ weddingId, weddingSlug }) => {
         e.preventDefault();
         setLoading(true);
         try {
-            // Since the backend isn't fully ready for RSVP collection yet, 
-            // we'll simulate success for now or point to a placeholder endpoint if exists.
-            // For now, let's just show a success state to the user.
-            
-            // await axios.post(`/api/wedding/${weddingSlug}/rsvp`, formData);
-            
-            setTimeout(() => {
-                setSubmitted(true);
-                setLoading(false);
-                showMessage("RSVP sent successfully!", "success");
-            }, 1500);
+            await axios.post(`/api/wedding/${weddingSlug}/rsvp`, formData);
+            setSubmitted(true);
+            showMessage("RSVP sent successfully!", "success");
         } catch (error) {
-            showMessage("Failed to send RSVP. Please try again.", "error");
+            const message = error.response?.data?.message || "Failed to send RSVP. Please try again.";
+            showMessage(message, "error");
+        } finally {
             setLoading(false);
         }
     };
